@@ -8,6 +8,13 @@
       "when": 1782229434316,
       "tag": "0000_living_proteus",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1782262934128,
+      "tag": "0001_friendly_stature",
+      "breakpoints": true
     }
   ]
 }

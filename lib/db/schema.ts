@@ -36,6 +36,14 @@ export const lessons = pgTable(
   (t) => [uniqueIndex("lessons_course_slug_uniq").on(t.courseId, t.slug)]
 );
 
+// 站点设置（键值表）：背景、站点标题等运营可改项。
+export const siteSettings = pgTable("site_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull().default(""),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type SiteSetting = typeof siteSettings.$inferSelect;
 export type Course = typeof courses.$inferSelect;
 export type Lesson = typeof lessons.$inferSelect;
 export type NewCourse = typeof courses.$inferInsert;

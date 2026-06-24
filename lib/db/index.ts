@@ -30,9 +30,22 @@ function buildDb(): AppDb {
   return drizzleNeon(sql, { schema }) as unknown as AppDb;
 }
 
-// 进程内单例（dev 热重载不重复建连）
+// 进程内单例（dev 热重载不重复建连）。
+// 懒加载：首次真正查询时才建连，避免 next build「collect page data」阶段
+// 仅导入模块就因缺 DATABASE_URL 而报错（线上运行时 env 齐全，照常工作）。
 const globalForDb = globalThis as unknown as { __afbDb?: AppDb };
-export const db: AppDb = globalForDb.__afbDb ?? buildDb();
-if (process.env.NODE_ENV !== "production") globalForDb.__afbDb = db;
+
+function getDb(): AppDb {
+  if (!globalForDb.__afbDb) globalForDb.__afbDb = buildDb();
+  return globalForDb.__afbDb;
+}
+
+export const db = new Proxy({} as AppDb, {
+  get(_target, prop, receiver) {
+    const real = getDb() as unknown as Record<string | symbol, unknown>;
+    const value = Reflect.get(real, prop, receiver);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+}) as AppDb;
 
 export { schema };

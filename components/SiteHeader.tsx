@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { getViewer, isAdminEmail } from "@/lib/access";
+import { getSiteConfig } from "@/lib/settings";
 import { LogoutButton } from "./LogoutButton";
 
 // 顶栏：根据访问者三级状态显示不同入口。Server Component（getViewer 同请求内已缓存）。
 export async function SiteHeader() {
-  const viewer = await getViewer();
+  const [viewer, config] = await Promise.all([getViewer(), getSiteConfig()]);
   const admin = isAdminEmail(viewer.email);
 
   return (
     <header className="sticky top-0 z-10 border-b border-black/10 bg-white/80 backdrop-blur dark:border-white/10 dark:bg-black/60">
       <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
         <Link href="/" className="font-semibold tracking-tight">
-          AI 小白课堂
+          {config.siteTitle}
         </Link>
         <nav className="flex items-center gap-3 text-sm">
           {!viewer.loggedIn && (

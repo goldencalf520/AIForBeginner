@@ -41,9 +41,14 @@ export default async function AdminPage() {
     <div className="space-y-10">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold tracking-tight">内容管理</h1>
-        <Link href="/" className="text-sm underline">
-          查看站点
-        </Link>
+        <nav className="flex gap-4 text-sm">
+          <Link href="/admin/settings" className="underline">
+            设置
+          </Link>
+          <Link href="/" className="underline">
+            查看站点
+          </Link>
+        </nav>
       </header>
 
       {/* 新建课程 */}

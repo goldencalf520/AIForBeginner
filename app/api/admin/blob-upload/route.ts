@@ -17,7 +17,19 @@ export async function POST(request: Request): Promise<NextResponse> {
       body,
       request,
       onBeforeGenerateToken: async () => ({
-        allowedContentTypes: ["video/mp4", "video/webm", "video/quicktime", "video/x-m4v"],
+        allowedContentTypes: [
+          // 视频（课程）
+          "video/mp4",
+          "video/webm",
+          "video/quicktime",
+          "video/x-m4v",
+          // 图片（背景设置等）
+          "image/png",
+          "image/jpeg",
+          "image/webp",
+          "image/gif",
+          "image/svg+xml",
+        ],
         maximumSizeInBytes: 1024 * 1024 * 1024, // 1GB
         addRandomSuffix: true,
       }),
