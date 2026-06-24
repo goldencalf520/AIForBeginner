@@ -34,15 +34,15 @@ export default async function SettingsPage() {
         </nav>
       </header>
 
-      <section className="rounded-xl border border-black/10 p-5 dark:border-white/10">
+      <section className="glass-card p-5">
         <h2 className="mb-1 text-sm font-semibold">初始化数据</h2>
-        <p className="mb-4 text-xs text-neutral-500">
+        <p className="mb-4 text-xs text-text-secondary">
           首次上线点一下即可生成演示课程；之后用「内容管理」逐条编辑或替换为真实内容。
         </p>
         <SeedButton />
       </section>
 
-      <section className="rounded-xl border border-black/10 p-5 dark:border-white/10">
+      <section className="glass-card p-5">
         <h2 className="mb-4 text-sm font-semibold">外观</h2>
         <SettingsForm config={config} />
       </section>

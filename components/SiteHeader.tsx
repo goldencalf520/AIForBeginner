@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Cpu } from "lucide-react";
 import { getViewer, isAdminEmail } from "@/lib/access";
 import { getSiteConfig } from "@/lib/settings";
 import { LogoutButton } from "./LogoutButton";
@@ -9,21 +10,23 @@ export async function SiteHeader() {
   const admin = isAdminEmail(viewer.email);
 
   return (
-    <header className="sticky top-0 z-10 border-b border-black/10 bg-white/80 backdrop-blur dark:border-white/10 dark:bg-black/60">
-      <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
-        <Link href="/" className="font-semibold tracking-tight">
-          {config.siteTitle}
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="container-pad flex h-16 items-center justify-between">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <span className="relative">
+            <Cpu className="h-7 w-7 text-primary transition-transform group-hover:scale-110" />
+            <span className="absolute inset-0 bg-primary/30 blur-xl transition group-hover:bg-primary/50" />
+          </span>
+          <span className="heading-display text-xl tracking-wider">{config.siteTitle}</span>
         </Link>
-        <nav className="flex items-center gap-3 text-sm">
+
+        <nav className="flex items-center gap-2 text-sm">
           {!viewer.loggedIn && (
             <>
-              <Link href="/auth/login" className="font-medium hover:underline">
+              <Link href="/auth/login" className="btn-ghost">
                 登录
               </Link>
-              <Link
-                href="/auth/register"
-                className="rounded-md bg-black px-3 py-1.5 font-medium text-white dark:bg-white dark:text-black"
-              >
+              <Link href="/auth/register" className="btn-primary">
                 注册
               </Link>
             </>
@@ -31,25 +34,20 @@ export async function SiteHeader() {
           {viewer.loggedIn && (
             <>
               {!viewer.inviteValid && (
-                <Link
-                  href="/auth/invite"
-                  className="rounded-md bg-black px-3 py-1.5 font-medium text-white dark:bg-white dark:text-black"
-                >
+                <Link href="/auth/invite" className="btn-primary">
                   用邀请码解锁
                 </Link>
               )}
               {viewer.inviteValid && (
-                <span className="rounded-md bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-600">
-                  已解锁全部
-                </span>
+                <span className="chip border-success/40 text-success">已解锁全部</span>
               )}
               {admin && (
-                <Link href="/admin" className="font-medium hover:underline">
+                <Link href="/admin" className="btn-ghost">
                   管理
                 </Link>
               )}
               {viewer.email && (
-                <span className="hidden text-neutral-500 sm:inline">{viewer.email}</span>
+                <span className="hidden text-text-muted sm:inline">{viewer.email}</span>
               )}
               <LogoutButton />
             </>

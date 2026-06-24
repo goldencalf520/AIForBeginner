@@ -70,7 +70,7 @@ export function InviteForm({ appHome = "/" }: InviteFormProps) {
     <AuthCard title="绑定邀请码" subtitle="输入有效邀请码以进入应用">
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="space-y-1.5">
-          <label htmlFor="inviteCode" className="text-xs font-medium text-neutral-500">
+          <label htmlFor="inviteCode" className="text-xs font-medium text-text-secondary">
             邀请码
           </label>
           <input
@@ -82,12 +82,12 @@ export function InviteForm({ appHome = "/" }: InviteFormProps) {
             onChange={(e) => setInviteCode(e.target.value)}
             required
             autoFocus
-            className="w-full rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/15 dark:focus:border-white/40"
+            className="field"
           />
         </div>
 
         {error && (
-          <p className="rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-red-600">
+          <p className="rounded-md border border-red-500/30 bg-red-500/5 px-3 py-2 text-sm text-danger">
             {error}
           </p>
         )}
@@ -95,7 +95,7 @@ export function InviteForm({ appHome = "/" }: InviteFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-md bg-black px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
+          className="btn-primary w-full"
         >
           {loading ? "校验中…" : "绑定并进入"}
         </button>

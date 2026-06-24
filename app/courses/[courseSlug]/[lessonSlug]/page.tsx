@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ChevronRight, PlayCircle } from "lucide-react";
 import { getLesson } from "@/lib/db/queries";
 import { getViewer, lessonAccess } from "@/lib/access";
 import { LessonBody } from "@/components/course/LessonBody";
@@ -25,22 +26,22 @@ export default async function LessonPage({
   const access = lessonAccess(viewer, isFirstInCourse);
 
   return (
-    <article className="space-y-6">
-      <nav className="text-sm text-neutral-500">
-        <Link href="/" className="hover:underline">
+    <article className="mx-auto max-w-3xl space-y-8">
+      <nav className="flex items-center gap-1 text-sm text-text-muted">
+        <Link href="/" className="hover:text-text-primary">
           全部课程
-        </Link>{" "}
-        /{" "}
-        <Link href={`/courses/${course.slug}`} className="hover:underline">
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <Link href={`/courses/${course.slug}`} className="hover:text-text-primary">
           {course.title}
         </Link>
       </nav>
 
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">{lesson.title}</h1>
+      <header className="space-y-3">
+        <h1 className="heading-display text-balance text-3xl md:text-4xl">{lesson.title}</h1>
         {isFirstInCourse && !viewer.inviteValid && (
-          <span className="inline-block rounded bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-600">
-            免费试看
+          <span className="chip border-success/40 text-success">
+            <PlayCircle className="h-3 w-3" /> 免费试看
           </span>
         )}
       </header>

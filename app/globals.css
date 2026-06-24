@@ -1,26 +1,112 @@
 @import "tailwindcss";
 
+/* ── 设计系统：参照 FightFlow（深色 + 搏击红 + 金）──────────────────────────── */
+@theme {
+  --color-background: #0a0a0b;
+  --color-card: #15161a;
+  --color-card-hover: #1c1d22;
+  --color-border: #2a2b30;
+
+  --color-primary: #e63946;
+  --color-primary-hover: #d62839;
+  --color-primary-dark: #a4202e;
+
+  --color-accent: #ffb703;
+  --color-accent-hover: #ffa500;
+
+  --color-success: #06d6a0;
+  --color-warning: #ffb703;
+  --color-danger: #e63946;
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a3a3a8;
+  --color-text-muted: #6b6b70;
+
+  --font-display: var(--font-bebas), var(--font-geist-sans), "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), "JetBrains Mono", Menlo, monospace;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* 默认背景：红/金双径向辉光（背景设置为「默认」时生效；纯色/图片由 layout 内联覆盖）。 */
+  background-image:
+    radial-gradient(circle at 20% -10%, rgba(230, 57, 70, 0.12), transparent 50%),
+    radial-gradient(circle at 80% 0%, rgba(255, 183, 3, 0.06), transparent 50%);
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+/* ── 组件类 ──────────────────────────────────────────────────────────────── */
+@layer components {
+  .container-pad {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .glass-card {
+    @apply rounded-2xl border border-border bg-card/80 backdrop-blur-xl;
+  }
+
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-1 hover:border-primary/40;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white
+           transition-all duration-200 hover:bg-primary-hover hover:scale-[1.02] active:scale-[0.98]
+           disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium text-text-primary
+           transition-all duration-200 hover:border-primary/40 hover:bg-card-hover;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-text-secondary
+           transition-all hover:bg-card hover:text-text-primary;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .heading-display {
+    @apply font-display font-bold uppercase tracking-tight;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-border bg-card/60 px-3 py-2 text-sm text-text-primary outline-none
+           transition-colors placeholder:text-text-muted focus:border-primary/50;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+  .bg-radial-glow {
+    background-image: radial-gradient(circle at 50% 0%, rgba(230, 57, 70, 0.15), transparent 60%);
+  }
 }

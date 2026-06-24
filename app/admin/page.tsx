@@ -13,19 +13,16 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const fieldCls =
-  "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/15";
-const btnPrimary =
-  "rounded-md bg-black px-3 py-1.5 text-sm font-medium text-white dark:bg-white dark:text-black";
-const btnGhost =
-  "rounded-md border border-black/15 px-3 py-1.5 text-sm font-medium dark:border-white/20";
+const fieldCls = "field";
+const btnPrimary = "btn-primary";
+const btnGhost = "btn-secondary";
 
 export default async function AdminPage() {
   if (!(await isAdminViewer())) {
     return (
       <div className="space-y-3">
         <h1 className="text-xl font-semibold">无权访问</h1>
-        <p className="text-sm text-neutral-500">
+        <p className="text-sm text-text-secondary">
           需要管理员账号（邮箱在 ADMIN_EMAILS 白名单中）。
         </p>
         <Link href="/" className="text-sm underline">
@@ -52,7 +49,7 @@ export default async function AdminPage() {
       </header>
 
       {/* 新建课程 */}
-      <section className="rounded-xl border border-black/10 p-5 dark:border-white/10">
+      <section className="rounded-xl border border-border p-5">
         <h2 className="mb-3 text-sm font-semibold">新建课程</h2>
         <form action={createCourse} className="grid gap-3 sm:grid-cols-2">
           <input name="title" placeholder="课程标题" required className={fieldCls} />
@@ -77,7 +74,7 @@ export default async function AdminPage() {
       {courses.map((course) => (
         <section
           key={course.id}
-          className="space-y-5 rounded-xl border border-black/10 p-5 dark:border-white/10"
+          className="space-y-5 rounded-xl border border-border p-5"
         >
           <form action={updateCourse} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="id" value={course.id} />
@@ -98,18 +95,18 @@ export default async function AdminPage() {
           </form>
           <form action={deleteCourse}>
             <input type="hidden" name="id" value={course.id} />
-            <button type="submit" className="text-xs text-red-600 hover:underline">
+            <button type="submit" className="text-xs text-danger hover:underline">
               删除整门课程（连同其全部节）
             </button>
           </form>
 
           {/* 节列表 */}
-          <div className="space-y-4 border-t border-black/10 pt-4 dark:border-white/10">
+          <div className="space-y-4 border-t border-border pt-4">
             <h3 className="text-sm font-semibold">章节（{course.lessons.length}）</h3>
             {course.lessons.map((lesson) => (
               <details
                 key={lesson.id}
-                className="rounded-lg border border-black/10 p-3 dark:border-white/10"
+                className="rounded-lg border border-border p-3"
               >
                 <summary className="cursor-pointer text-sm">
                   {lesson.sortOrder}. {lesson.title}
@@ -149,7 +146,7 @@ export default async function AdminPage() {
                 </form>
                 <form action={deleteLesson} className="mt-2">
                   <input type="hidden" name="id" value={lesson.id} />
-                  <button type="submit" className="text-xs text-red-600 hover:underline">
+                  <button type="submit" className="text-xs text-danger hover:underline">
                     删除本节
                   </button>
                 </form>
@@ -157,7 +154,7 @@ export default async function AdminPage() {
             ))}
 
             {/* 新增节 */}
-            <details className="rounded-lg border border-dashed border-black/20 p-3 dark:border-white/20">
+            <details className="rounded-lg border border-dashed border-border p-3">
               <summary className="cursor-pointer text-sm font-medium">+ 新增一节</summary>
               <form action={createLesson} className="mt-3 space-y-3">
                 <input type="hidden" name="courseId" value={course.id} />

@@ -5,8 +5,7 @@ import { saveSettings, type ActionState } from "@/app/admin/settings/actions";
 import { ImageUpload } from "./ImageUpload";
 import type { SiteConfig } from "@/lib/settings";
 
-const fieldCls =
-  "w-full rounded-md border border-black/15 bg-transparent px-3 py-2 text-sm outline-none focus:border-black/40 dark:border-white/15";
+const fieldCls = "field";
 
 export function SettingsForm({ config }: { config: SiteConfig }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(saveSettings, null);
@@ -16,12 +15,12 @@ export function SettingsForm({ config }: { config: SiteConfig }) {
   return (
     <form action={formAction} className="space-y-5">
       <div className="space-y-1.5">
-        <label className="text-xs font-medium text-neutral-500">站点标题</label>
+        <label className="text-xs font-medium text-text-secondary">站点标题</label>
         <input name="siteTitle" defaultValue={config.siteTitle} className={fieldCls} />
       </div>
 
       <fieldset className="space-y-3">
-        <legend className="text-xs font-medium text-neutral-500">背景</legend>
+        <legend className="text-xs font-medium text-text-secondary">背景</legend>
         <div className="flex gap-4 text-sm">
           {(
             [
@@ -49,7 +48,7 @@ export function SettingsForm({ config }: { config: SiteConfig }) {
               type="color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
-              className="h-9 w-14 rounded border border-black/15 dark:border-white/15"
+              className="h-9 w-14 rounded border border-border bg-card"
             />
             <input
               name="bgColor"
@@ -68,15 +67,11 @@ export function SettingsForm({ config }: { config: SiteConfig }) {
       </fieldset>
 
       <div className="flex items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded-md bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50 dark:bg-white dark:text-black"
-        >
+        <button type="submit" disabled={pending} className="btn-primary">
           {pending ? "保存中…" : "保存设置"}
         </button>
         {state && (
-          <span className={`text-sm ${state.ok ? "text-emerald-600" : "text-red-600"}`}>
+          <span className={`text-sm ${state.ok ? "text-success" : "text-danger"}`}>
             {state.message}
           </span>
         )}

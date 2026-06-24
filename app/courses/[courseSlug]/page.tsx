@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CheckCircle2, ChevronRight, Lock, PlayCircle } from "lucide-react";
 import { getCourseBySlug } from "@/lib/db/queries";
 import { getViewer, lessonAccess } from "@/lib/access";
 
@@ -16,38 +17,50 @@ export default async function CoursePage({
   if (!course) notFound();
 
   return (
-    <div className="space-y-6">
-      <nav className="text-sm text-neutral-500">
-        <Link href="/" className="hover:underline">
+    <div className="space-y-8">
+      <nav className="flex items-center gap-1 text-sm text-text-muted">
+        <Link href="/" className="hover:text-text-primary">
           全部课程
-        </Link>{" "}
-        / {course.title}
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <span className="text-text-secondary">{course.title}</span>
       </nav>
 
-      <header className="space-y-2">
-        <h1 className="text-2xl font-bold tracking-tight">{course.title}</h1>
-        <p className="text-neutral-600 dark:text-neutral-400">{course.description}</p>
+      <header className="space-y-3">
+        <h1 className="heading-display text-balance text-4xl md:text-5xl">{course.title}</h1>
+        <p className="max-w-2xl text-text-secondary">{course.description}</p>
+        <div className="chip text-text-secondary">{course.lessons.length} 节</div>
       </header>
 
-      <ol className="divide-y divide-black/10 overflow-hidden rounded-xl border border-black/10 dark:divide-white/10 dark:border-white/10">
+      <ol className="glass-card divide-y divide-border overflow-hidden">
         {course.lessons.map((lesson, i) => {
           const access = lessonAccess(viewer, i === 0);
           return (
             <li key={lesson.id}>
               <Link
                 href={`/courses/${course.slug}/${lesson.slug}`}
-                className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-black/[0.02] dark:hover:bg-white/[0.03]"
+                className="group flex items-center justify-between gap-3 px-5 py-4 transition-colors hover:bg-card-hover"
               >
-                <span className="flex items-center gap-2 text-sm">
-                  <span className="text-neutral-400">{i + 1}.</span>
-                  {lesson.title}
+                <span className="flex items-center gap-3 text-sm">
+                  <span className="font-mono text-xs text-text-muted">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="group-hover:text-primary">{lesson.title}</span>
                 </span>
                 {access === "full" ? (
-                  <span className="text-xs text-emerald-600">
-                    {i === 0 && !viewer.inviteValid ? "免费试看" : "可观看"}
-                  </span>
+                  i === 0 && !viewer.inviteValid ? (
+                    <span className="chip border-success/40 text-success">
+                      <PlayCircle className="h-3 w-3" /> 免费试看
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs text-success">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> 可观看
+                    </span>
+                  )
                 ) : (
-                  <span className="text-xs text-neutral-400">🔒 需解锁</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                    <Lock className="h-3.5 w-3.5" /> 需解锁
+                  </span>
                 )}
               </Link>
             </li>

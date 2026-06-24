@@ -17,11 +17,7 @@ export function LogoutButton() {
     }
   }
   return (
-    <button
-      onClick={logout}
-      disabled={loading}
-      className="rounded-md border border-black/15 px-3 py-1.5 text-sm font-medium disabled:opacity-50 dark:border-white/20"
-    >
+    <button onClick={logout} disabled={loading} className="btn-ghost">
       {loading ? "退出中…" : "退出"}
     </button>
   );

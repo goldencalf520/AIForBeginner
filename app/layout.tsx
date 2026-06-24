@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Bebas_Neue } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getSiteConfig } from "@/lib/settings";
@@ -11,6 +11,13 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+// 展示字体（大标题）：Bebas Neue，呼应 FightFlow 的硬朗风格。
+const bebas = Bebas_Neue({
+  variable: "--font-bebas",
+  weight: "400",
   subsets: ["latin"],
 });
 
@@ -48,12 +55,12 @@ export default async function RootLayout({
   return (
     <html
       lang="zh-CN"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bebas.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col" style={bodyStyle}>
+      <body className="flex min-h-full flex-col" style={bodyStyle}>
         <SiteHeader />
-        <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
-        <footer className="border-t border-black/10 py-6 text-center text-xs text-neutral-500 dark:border-white/10">
+        <main className="container-pad flex-1 py-10 md:py-14">{children}</main>
+        <footer className="border-t border-border py-6 text-center text-xs text-text-muted">
           AI 小白课堂 · 用 Claude / Codex 从零开始
         </footer>
       </body>

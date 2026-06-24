@@ -2,7 +2,7 @@
 // 视频文件托管在 Vercel Blob，DB 只存其公开 URL。
 export function VideoPlayer({ src, title }: { src: string; title?: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-black/10 bg-black dark:border-white/10">
+    <div className="overflow-hidden rounded-2xl border border-border bg-black">
       <video
         controls
         preload="metadata"

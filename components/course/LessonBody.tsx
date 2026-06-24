@@ -1,29 +1,27 @@
 import ReactMarkdown from "react-markdown";
 
-// 课程正文（Markdown 渲染）。用 Tailwind 基础排版，无需 typography 插件。
+// 课程正文（Markdown 渲染）。深色主题排版，无需 typography 插件。
 export function LessonBody({ markdown }: { markdown: string }) {
   return (
-    <div className="space-y-4 text-[15px] leading-7 text-neutral-800 dark:text-neutral-200">
+    <div className="space-y-4 text-[15px] leading-7 text-text-secondary">
       <ReactMarkdown
         components={{
-          h1: (p) => <h1 className="mt-2 text-2xl font-bold" {...p} />,
-          h2: (p) => <h2 className="mt-6 text-xl font-semibold" {...p} />,
-          h3: (p) => <h3 className="mt-4 text-lg font-semibold" {...p} />,
+          h1: (p) => <h1 className="heading-display mt-2 text-2xl text-text-primary" {...p} />,
+          h2: (p) => <h2 className="mt-6 text-xl font-semibold text-text-primary" {...p} />,
+          h3: (p) => <h3 className="mt-4 text-lg font-semibold text-text-primary" {...p} />,
           p: (p) => <p className="my-3" {...p} />,
-          ul: (p) => <ul className="my-3 list-disc space-y-1 pl-6" {...p} />,
-          ol: (p) => <ol className="my-3 list-decimal space-y-1 pl-6" {...p} />,
-          a: (p) => <a className="underline underline-offset-2" {...p} />,
+          strong: (p) => <strong className="font-semibold text-text-primary" {...p} />,
+          ul: (p) => <ul className="my-3 list-disc space-y-1 pl-6 marker:text-primary" {...p} />,
+          ol: (p) => <ol className="my-3 list-decimal space-y-1 pl-6 marker:text-primary" {...p} />,
+          a: (p) => <a className="text-primary underline underline-offset-2 hover:text-primary-hover" {...p} />,
           code: (p) => (
-            <code
-              className="rounded bg-black/[0.06] px-1.5 py-0.5 text-[13px] dark:bg-white/10"
-              {...p}
-            />
+            <code className="rounded bg-card-hover px-1.5 py-0.5 font-mono text-[13px] text-accent" {...p} />
           ),
           pre: (p) => (
-            <pre
-              className="my-4 overflow-x-auto rounded-lg bg-black/[0.06] p-4 text-[13px] dark:bg-white/10"
-              {...p}
-            />
+            <pre className="my-4 overflow-x-auto rounded-lg border border-border bg-card p-4 font-mono text-[13px]" {...p} />
+          ),
+          blockquote: (p) => (
+            <blockquote className="my-4 border-l-2 border-primary/50 pl-4 text-text-muted" {...p} />
           ),
         }}
       >
