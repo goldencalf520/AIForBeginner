@@ -6,8 +6,6 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
-
-// 课程（模块）。大纲对所有人可见。
 export const courses = pgTable("courses", {
   id: uuid("id").primaryKey().defaultRandom(),
   slug: text("slug").notNull().unique(),
@@ -36,6 +34,20 @@ export const lessons = pgTable(
   (t) => [uniqueIndex("lessons_course_slug_uniq").on(t.courseId, t.slug)]
 );
 
+// 用户学习进度（userId 来自鉴权平台的产品用户 id）。
+export const lessonProgress = pgTable(
+  "lesson_progress",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").notNull(),
+    lessonId: uuid("lesson_id")
+      .notNull()
+      .references(() => lessons.id, { onDelete: "cascade" }),
+    completedAt: timestamp("completed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("lesson_progress_user_lesson_uniq").on(t.userId, t.lessonId)]
+);
+
 // 站点设置（键值表）：背景、站点标题等运营可改项。
 export const siteSettings = pgTable("site_settings", {
   key: text("key").primaryKey(),
@@ -46,5 +58,6 @@ export const siteSettings = pgTable("site_settings", {
 export type SiteSetting = typeof siteSettings.$inferSelect;
 export type Course = typeof courses.$inferSelect;
 export type Lesson = typeof lessons.$inferSelect;
+export type LessonProgress = typeof lessonProgress.$inferSelect;
 export type NewCourse = typeof courses.$inferInsert;
 export type NewLesson = typeof lessons.$inferInsert;

@@ -67,7 +67,7 @@ export function InviteForm({ appHome = "/" }: InviteFormProps) {
   }
 
   return (
-    <AuthCard title="绑定邀请码" subtitle="输入有效邀请码以进入应用">
+    <AuthCard title="绑定邀请码" subtitle="输入有效邀请码以解锁全部课程内容">
       <form className="space-y-4" onSubmit={handleSubmit} noValidate>
         <div className="space-y-1.5">
           <label htmlFor="inviteCode" className="text-xs font-medium text-text-secondary">

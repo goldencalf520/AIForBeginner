@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { isAdminViewer } from "@/lib/access";
 import { setSettings, SETTING_KEYS, type BgType } from "@/lib/settings";
 import { seedDemoCourses } from "@/lib/db/demo-data";
+import { revalidateCourseContent } from "@/lib/revalidate-courses";
 
 async function assertAdmin() {
   if (!(await isAdminViewer())) throw new Error("forbidden: 需要管理员权限");
@@ -36,7 +37,7 @@ export async function runSeed(_prev: ActionState, _fd: FormData): Promise<Action
   try {
     const { courses, lessons } = await seedDemoCourses(db);
     revalidatePath("/", "layout");
-    revalidatePath("/admin");
+    await revalidateCourseContent();
     return { ok: true, message: `已生成演示数据：${courses} 门课 / ${lessons} 节` };
   } catch (err) {
     return { ok: false, message: err instanceof Error ? err.message : "生成失败" };

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, Lock, PlayCircle, Sparkles } from "lucide-react";
 import { getCourseOutline } from "@/lib/db/queries";
 import { getViewer } from "@/lib/access";
+import { InviteAcquireHint } from "@/components/course/InviteAcquireHint";
 
 export const dynamic = "force-dynamic";
 
@@ -43,12 +44,17 @@ export default async function HomePage() {
           <div className="mt-12 grid max-w-md grid-cols-3 gap-6">
             <Stat value={String(courses.length)} label="门课程" />
             <Stat value={String(totalLessons)} label="节内容" />
-            <Stat value="3 级" label="按权限解锁" />
+            <Stat value="试看" label="注册解锁" />
           </div>
           {!viewer.loggedIn && (
             <p className="mt-8 text-sm text-text-muted">
-              登录后可免费试看每门课第一节；使用邀请码解锁全部内容。
+              注册后可免费试看每门课第一节；使用邀请码解锁全部内容。
             </p>
+          )}
+          {!viewer.loggedIn && (
+            <div className="mt-4 max-w-md">
+              <InviteAcquireHint compact />
+            </div>
           )}
         </div>
       </section>

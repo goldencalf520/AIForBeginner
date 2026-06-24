@@ -30,18 +30,32 @@ export async function getCourseBySlug(slug: string): Promise<CourseWithLessons |
   return { ...course, lessons: courseLessons };
 }
 
-/** 取单节，并标注它是否是本课第一节（sortOrder 最小）。 */
+/** 取单节，并标注它是否是本课第一节（sortOrder 最小），以及上/下一节导航。 */
 export async function getLesson(
   courseSlug: string,
   lessonSlug: string
-): Promise<{ course: Course; lesson: Lesson; isFirstInCourse: boolean } | null> {
+): Promise<{
+  course: CourseWithLessons;
+  lesson: Lesson;
+  isFirstInCourse: boolean;
+  lessonIndex: number;
+  totalLessons: number;
+  prev: Pick<Lesson, "slug" | "title"> | null;
+  next: Pick<Lesson, "slug" | "title"> | null;
+} | null> {
   const course = await getCourseBySlug(courseSlug);
   if (!course || course.lessons.length === 0) return null;
   const idx = course.lessons.findIndex((l) => l.slug === lessonSlug);
   if (idx === -1) return null;
+  const prevLesson = idx > 0 ? course.lessons[idx - 1] : null;
+  const nextLesson = idx < course.lessons.length - 1 ? course.lessons[idx + 1] : null;
   return {
     course,
     lesson: course.lessons[idx],
-    isFirstInCourse: idx === 0, // lessons 已按 sortOrder 升序
+    isFirstInCourse: idx === 0,
+    lessonIndex: idx,
+    totalLessons: course.lessons.length,
+    prev: prevLesson ? { slug: prevLesson.slug, title: prevLesson.title } : null,
+    next: nextLesson ? { slug: nextLesson.slug, title: nextLesson.title } : null,
   };
 }

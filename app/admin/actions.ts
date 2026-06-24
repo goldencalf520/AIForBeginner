@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { isAdminViewer } from "@/lib/access";
+import { revalidateCourseContent } from "@/lib/revalidate-courses";
 
 const { courses, lessons } = schema;
 
@@ -29,8 +29,7 @@ export async function createCourse(fd: FormData) {
     description: str(fd, "description"),
     sortOrder: num(fd, "sortOrder"),
   });
-  revalidatePath("/admin");
-  revalidatePath("/");
+  await revalidateCourseContent();
 }
 
 export async function updateCourse(fd: FormData) {
@@ -45,15 +44,13 @@ export async function updateCourse(fd: FormData) {
       sortOrder: num(fd, "sortOrder"),
     })
     .where(eq(courses.id, id));
-  revalidatePath("/admin");
-  revalidatePath("/");
+  await revalidateCourseContent();
 }
 
 export async function deleteCourse(fd: FormData) {
   await assertAdmin();
   await db.delete(courses).where(eq(courses.id, str(fd, "id"))); // 级联删 lessons
-  revalidatePath("/admin");
-  revalidatePath("/");
+  await revalidateCourseContent();
 }
 
 export async function createLesson(fd: FormData) {
@@ -67,8 +64,7 @@ export async function createLesson(fd: FormData) {
     sortOrder: num(fd, "sortOrder"),
     durationSec: fd.get("durationSec") ? num(fd, "durationSec") : null,
   });
-  revalidatePath("/admin");
-  revalidatePath("/");
+  await revalidateCourseContent();
 }
 
 export async function updateLesson(fd: FormData) {
@@ -85,13 +81,11 @@ export async function updateLesson(fd: FormData) {
       durationSec: fd.get("durationSec") ? num(fd, "durationSec") : null,
     })
     .where(eq(lessons.id, id));
-  revalidatePath("/admin");
-  revalidatePath("/");
+  await revalidateCourseContent();
 }
 
 export async function deleteLesson(fd: FormData) {
   await assertAdmin();
   await db.delete(lessons).where(eq(lessons.id, str(fd, "id")));
-  revalidatePath("/admin");
-  revalidatePath("/");
+  await revalidateCourseContent();
 }

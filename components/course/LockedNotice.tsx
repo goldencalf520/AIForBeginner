@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import type { Viewer } from "@/lib/access";
+import { InviteAcquireHint } from "@/components/course/InviteAcquireHint";
 
 // 内容加锁占位。按访问者状态给不同引导：未登录→登录；登录无码→去绑邀请码。
 export function LockedNotice({ viewer }: { viewer: Viewer }) {
@@ -39,6 +40,9 @@ export function LockedNotice({ viewer }: { viewer: Viewer }) {
               <Link href="/auth/invite" className="btn-primary">
                 输入邀请码
               </Link>
+            </div>
+            <div className="mx-auto mt-6 max-w-md text-left">
+              <InviteAcquireHint />
             </div>
           </>
         )}
