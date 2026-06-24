@@ -37,7 +37,7 @@ export default async function SettingsPage() {
       <section className="glass-card p-5">
         <h2 className="mb-1 text-sm font-semibold">初始化数据</h2>
         <p className="mb-4 text-xs text-text-secondary">
-          首次上线点一下即可生成演示课程；之后用「内容管理」逐条编辑或替换为真实内容。
+          首次上线点一下即可写入内置的 4 门 / 19 节课程正文；之后用「内容管理」逐条编辑、补充视频或替换内容。
         </p>
         <SeedButton />
       </section>

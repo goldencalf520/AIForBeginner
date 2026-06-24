@@ -10,14 +10,14 @@ export function SeedButton() {
     <form
       action={formAction}
       onSubmit={(e) => {
-        if (!confirm("将清空现有全部课程，并写入演示数据。确定继续？")) {
+        if (!confirm("将清空现有全部课程，并写入内置课程内容（4 门 / 19 节）。确定继续？")) {
           e.preventDefault();
         }
       }}
       className="space-y-2"
     >
       <button type="submit" disabled={pending} className="btn-primary">
-        {pending ? "生成中…" : "生成演示数据"}
+        {pending ? "生成中…" : "生成课程内容"}
       </button>
       {state && (
         <p className={`text-sm ${state.ok ? "text-success" : "text-danger"}`}>
@@ -25,7 +25,7 @@ export function SeedButton() {
         </p>
       )}
       <p className="text-xs text-text-muted">
-        ⚠️ 会清空现有课程后写入 4 门演示课。适合首次初始化或重置。
+        ⚠️ 会清空现有课程后写入内置课程内容（4 门 / 19 节正文，视频位留空，后续在「内容管理」上传）。适合首次初始化或重置。
       </p>
     </form>
   );
