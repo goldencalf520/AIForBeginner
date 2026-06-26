@@ -7,6 +7,7 @@ import { getViewer, lessonAccess } from "@/lib/access";
 import { isLessonCompleted } from "@/lib/db/progress";
 import { getSiteConfig } from "@/lib/settings";
 import { buildLessonMetadata } from "@/lib/metadata";
+import { getPlayableVideoUrl } from "@/lib/blob-video-url";
 import { LessonBody } from "@/components/course/LessonBody";
 import { VideoPlayer } from "@/components/course/VideoPlayer";
 import { VideoPlaceholder } from "@/components/course/VideoPlaceholder";
@@ -55,6 +56,10 @@ export default async function LessonPage({
     viewer.userId && access === "full"
       ? await isLessonCompleted(viewer.userId, lesson.id)
       : false;
+  const videoUrl =
+    access === "full" && lesson.videoUrl
+      ? await getPlayableVideoUrl(lesson.videoUrl)
+      : null;
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
@@ -79,8 +84,8 @@ export default async function LessonPage({
 
       {access === "full" ? (
         <>
-          {lesson.videoUrl ? (
-            <VideoPlayer src={lesson.videoUrl} title={lesson.title} />
+          {videoUrl ? (
+            <VideoPlayer src={videoUrl} title={lesson.title} />
           ) : (
             <VideoPlaceholder />
           )}
