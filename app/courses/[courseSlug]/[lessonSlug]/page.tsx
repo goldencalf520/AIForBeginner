@@ -8,7 +8,7 @@ import { isLessonCompleted } from "@/lib/db/progress";
 import { getSiteConfig } from "@/lib/settings";
 import { buildLessonMetadata } from "@/lib/metadata";
 import { getPlayableVideoUrl } from "@/lib/blob-video-url";
-import { LessonBody } from "@/components/course/LessonBody";
+import { LessonContentTabs } from "@/components/course/LessonContentTabs";
 import { VideoPlayer } from "@/components/course/VideoPlayer";
 import { VideoPlaceholder } from "@/components/course/VideoPlaceholder";
 import { LockedNotice } from "@/components/course/LockedNotice";
@@ -89,7 +89,7 @@ export default async function LessonPage({
           ) : (
             <VideoPlaceholder />
           )}
-          <LessonBody markdown={lesson.bodyMd || "（本节正文待补充）"} />
+          <LessonContentTabs markdown={lesson.bodyMd || "（本节正文待补充）"} />
           {viewer.loggedIn && viewer.userId && (
             <MarkCompleteButton
               courseSlug={course.slug}
