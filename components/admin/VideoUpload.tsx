@@ -1,10 +1,10 @@
 "use client";
 
 import { upload } from "@vercel/blob/client";
+import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
-// 视频直传 Vercel Blob。上传成功后把 Blob URL 回填到指定的隐藏 input（name=videoUrl），
-// 随表单一起 submit 入库。直传不经服务器，适合大文件。
+// 视频直传 Vercel Blob。选文件后点「上传」→ URL 回填 → 再点表单「保存本节」入库。
 export function VideoUpload({
   initialUrl,
   inputName = "videoUrl",
@@ -13,14 +13,27 @@ export function VideoUpload({
   inputName?: string;
 }) {
   const [url, setUrl] = useState(initialUrl ?? "");
+  const [fileName, setFileName] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  async function onPick() {
+  function onFileChange() {
     const file = fileRef.current?.files?.[0];
-    if (!file) return;
+    setFileName(file?.name ?? null);
     setError(null);
+    setProgress(null);
+  }
+
+  async function handleUpload() {
+    const file = fileRef.current?.files?.[0];
+    if (!file) {
+      setError("请先选择视频文件");
+      return;
+    }
+    setError(null);
+    setUploading(true);
     setProgress(0);
     try {
       const blob = await upload(file.name, file, {
@@ -33,36 +46,77 @@ export function VideoUpload({
     } catch (err) {
       setError(err instanceof Error ? err.message : "上传失败");
       setProgress(null);
+    } finally {
+      setUploading(false);
     }
   }
 
+  const hasUrl = Boolean(url);
+
   return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-3">
+    <div className="space-y-3 rounded-xl border border-border bg-card/30 p-4">
+      <div className="space-y-1">
+        <p className="text-xs font-medium text-text-secondary">课程视频</p>
+        <p className="text-xs text-text-muted">
+          支持 MP4 / WebM 等，单文件最大 1GB。需配置 <code className="text-accent">BLOB_READ_WRITE_TOKEN</code>。
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
         <input
           ref={fileRef}
           type="file"
-          accept="video/*"
-          onChange={onPick}
-          className="text-sm"
+          accept="video/mp4,video/webm,video/quicktime,video/x-m4v,video/*"
+          onChange={onFileChange}
+          disabled={uploading}
+          className="max-w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-card-hover file:px-3 file:py-1.5 file:text-sm file:text-text-primary"
         />
-        {progress !== null && progress < 100 && (
-          <span className="text-xs text-text-secondary">上传中 {progress}%</span>
-        )}
-        {url && progress === 100 && (
-          <span className="text-xs text-success">✓ 已上传</span>
-        )}
+        <button
+          type="button"
+          onClick={handleUpload}
+          disabled={uploading || !fileName}
+          className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-sm"
+        >
+          <Upload className="h-4 w-4" />
+          {uploading ? "上传中…" : "上传视频"}
+        </button>
       </div>
+
+      {fileName && !uploading && progress !== 100 && (
+        <p className="text-xs text-text-muted">已选文件：{fileName}（点「上传视频」开始上传）</p>
+      )}
+
+      {uploading && progress !== null && (
+        <div className="space-y-1">
+          <div className="h-2 overflow-hidden rounded-full bg-border">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-200"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="text-xs text-text-secondary">上传中 {progress}%</p>
+        </div>
+      )}
+
+      {!uploading && hasUrl && progress === 100 && (
+        <p className="text-xs text-success">✓ 上传成功，记得点击下方「保存本节」写入数据库</p>
+      )}
+
       {error && <p className="text-xs text-danger">{error}</p>}
-      <input
-        type="text"
-        name={inputName}
-        value={url}
-        onChange={(e) => setUrl(e.target.value)}
-        placeholder="视频 URL（上传后自动填入，也可手填外链）"
-        className="field"
-      />
-      {url && (
+
+      <label className="block space-y-1.5">
+        <span className="text-xs font-medium text-text-secondary">视频 URL</span>
+        <input
+          type="text"
+          name={inputName}
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="上传后自动填入；也可手填七牛 / 其它 CDN 外链"
+          className="field"
+        />
+      </label>
+
+      {hasUrl && (
         <video src={url} controls className="aspect-video w-full rounded-lg border border-border" />
       )}
     </div>
