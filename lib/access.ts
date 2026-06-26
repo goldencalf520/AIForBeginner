@@ -3,10 +3,10 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { getInviteGuard } from "@/lib/auth/invite-guard-client";
 import { isAuthEnabled, SESSION_COOKIE } from "@/lib/auth/config";
-import { isAdminEmail, lessonAccess } from "@/lib/access-rules";
+import { isAdminEmail } from "@/lib/access-rules";
 
-export type { LessonAccess } from "@/lib/access-rules";
-export { lessonAccess, isAdminEmail } from "@/lib/access-rules";
+export type { LessonAccess, LessonBadge } from "@/lib/access-rules";
+export { lessonAccess, lessonBadge, isAdminEmail } from "@/lib/access-rules";
 
 // 三级访问门禁的服务端判定。cookie 可被伪造，故付费内容一律在服务端用 SDK 复核，
 // 不信任 afb_invite_bound cookie（那只是给 middleware/UI 的提示）。

@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
 import { isAdminViewer } from "@/lib/access";
-import { setSettings, SETTING_KEYS, type BgType } from "@/lib/settings";
+import { setSettings, SETTING_KEYS, SETTINGS_CACHE_TAG, type BgType } from "@/lib/settings";
 import { seedDemoCourses } from "@/lib/db/demo-data";
 import { revalidateCourseContent } from "@/lib/revalidate-courses";
 
@@ -27,6 +27,7 @@ export async function saveSettings(_prev: ActionState, fd: FormData): Promise<Ac
     [SETTING_KEYS.bgColor]: str(fd, "bgColor") || "#0a0a0a",
     [SETTING_KEYS.bgImageUrl]: str(fd, "bgImageUrl"),
   });
+  updateTag(SETTINGS_CACHE_TAG); // 失效站点设置数据缓存
   revalidatePath("/", "layout"); // 背景在根布局，刷新整站
   return { ok: true, message: "已保存设置" };
 }

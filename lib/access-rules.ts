@@ -18,6 +18,20 @@ export function lessonAccess(viewer: AccessViewer, isFirstInCourse: boolean): Le
   return "locked";
 }
 
+export type LessonBadge = "trial" | "watchable" | "locked";
+
+/**
+ * 列表里单节应展示的角标（首页大纲 / 课程详情页共用，保证表现一致）：
+ *   - 有有效邀请码 → watchable（可观看，全部解锁）
+ *   - 否则首节 → trial（免费试看）
+ *   - 否则 → locked（需解锁）
+ */
+export function lessonBadge(viewer: AccessViewer, isFirstInCourse: boolean): LessonBadge {
+  if (viewer.inviteValid) return "watchable";
+  if (isFirstInCourse) return "trial";
+  return "locked";
+}
+
 /** 是否是管理员（ADMIN_EMAILS 白名单，逗号分隔）。 */
 export function isAdminEmail(
   email: string | null | undefined,

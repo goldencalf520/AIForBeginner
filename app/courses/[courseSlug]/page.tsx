@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CheckCircle2, ChevronRight, Lock, PlayCircle } from "lucide-react";
 import { getCourseBySlug } from "@/lib/db/queries";
-import { getViewer, lessonAccess } from "@/lib/access";
+import { getViewer, lessonAccess, lessonBadge } from "@/lib/access";
 import { getCompletedLessonIds } from "@/lib/db/progress";
 import { getSiteConfig } from "@/lib/settings";
 import { buildCourseMetadata } from "@/lib/metadata";
@@ -47,12 +47,13 @@ export default async function CoursePage({
         )
       : new Set<string>();
 
-  const accessibleCount = course.lessons.filter((_, i) =>
-    lessonAccess(viewer, i === 0) === "full"
-  ).length;
-  const completedAccessible = course.lessons.filter(
-    (l, i) => lessonAccess(viewer, i === 0) === "full" && completedIds.has(l.id)
-  ).length;
+  let accessibleCount = 0;
+  let completedAccessible = 0;
+  course.lessons.forEach((l, i) => {
+    if (lessonAccess(viewer, i === 0) !== "full") return;
+    accessibleCount++;
+    if (completedIds.has(l.id)) completedAccessible++;
+  });
 
   return (
     <div className="space-y-8">
@@ -79,7 +80,7 @@ export default async function CoursePage({
 
       <ol className="glass-card divide-y divide-border overflow-hidden">
         {course.lessons.map((lesson, i) => {
-          const access = lessonAccess(viewer, i === 0);
+          const badge = lessonBadge(viewer, i === 0);
           const done = completedIds.has(lesson.id);
           return (
             <li key={lesson.id}>
@@ -96,16 +97,14 @@ export default async function CoursePage({
                     <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-label="已完成" />
                   )}
                 </span>
-                {access === "full" ? (
-                  i === 0 && !viewer.inviteValid ? (
-                    <span className="chip border-success/40 text-success">
-                      <PlayCircle className="h-3 w-3" /> 免费试看
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-xs text-success">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> 可观看
-                    </span>
-                  )
+                {badge === "trial" ? (
+                  <span className="chip border-success/40 text-success">
+                    <PlayCircle className="h-3 w-3" /> 免费试看
+                  </span>
+                ) : badge === "watchable" ? (
+                  <span className="inline-flex items-center gap-1 text-xs text-success">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> 可观看
+                  </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-xs text-text-muted">
                     <Lock className="h-3.5 w-3.5" /> 需解锁

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCourseOutline } from "@/lib/db/queries";
+import { getCourseOutlineFull } from "@/lib/db/queries";
 import { isAdminViewer } from "@/lib/access";
 import { VideoUpload } from "@/components/admin/VideoUpload";
 import {
@@ -32,7 +32,7 @@ export default async function AdminPage() {
     );
   }
 
-  const courses = await getCourseOutline();
+  const courses = await getCourseOutlineFull();
 
   return (
     <div className="space-y-10">

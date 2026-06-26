@@ -3,6 +3,25 @@ import { Cpu } from "lucide-react";
 import { getViewer, isAdminEmail } from "@/lib/access";
 import { getSiteConfig } from "@/lib/settings";
 import { LogoutButton } from "./LogoutButton";
+import { UserSettings } from "./settings/UserSettings";
+
+// 顶栏外壳（logo + 占位 nav）。Suspense 等待 getViewer（访问鉴权平台）期间先渲染它，
+// 避免外部平台延迟阻塞整页首屏。
+export function SiteHeaderShell({ siteTitle }: { siteTitle: string }) {
+  return (
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="container-pad flex h-16 items-center justify-between">
+        <Link href="/" className="group flex items-center gap-2.5">
+          <span className="relative">
+            <Cpu className="h-7 w-7 text-primary transition-transform group-hover:scale-110" />
+            <span className="absolute inset-0 bg-primary/30 blur-xl transition group-hover:bg-primary/50" />
+          </span>
+          <span className="heading-display text-xl tracking-wider">{siteTitle}</span>
+        </Link>
+      </div>
+    </header>
+  );
+}
 
 // 顶栏：根据访问者三级状态显示不同入口。Server Component（getViewer 同请求内已缓存）。
 export async function SiteHeader() {
@@ -21,6 +40,11 @@ export async function SiteHeader() {
         </Link>
 
         <nav className="flex items-center gap-2 text-sm">
+          <UserSettings
+            bgType={config.bgType}
+            bgColor={config.bgColor}
+            bgImageUrl={config.bgImageUrl}
+          />
           {!viewer.loggedIn && (
             <>
               <Link href="/auth/login" className="btn-ghost">

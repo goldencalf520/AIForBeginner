@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono, Bebas_Neue } from "next/font/google";
 import "./globals.css";
-import { SiteHeader } from "@/components/SiteHeader";
+import { SiteHeader, SiteHeaderShell } from "@/components/SiteHeader";
 import { getSiteConfig } from "@/lib/settings";
+
+// 首屏前应用个人背景偏好（localStorage），避免站点默认背景 → 个人背景的闪烁。
+const BG_PREF_SCRIPT = `(function(){try{var s=localStorage.getItem('afb:bg');if(!s)return;var b=JSON.parse(s);var el=document.body;if(b.type==='color'&&b.color){el.style.background=b.color;el.style.backgroundImage='none';}else if(b.type==='image'&&b.imageUrl){el.style.backgroundImage='url('+b.imageUrl+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='fixed';}}catch(e){}})();`;
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,7 +62,10 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} ${bebas.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col" style={bodyStyle}>
-        <SiteHeader />
+        <script dangerouslySetInnerHTML={{ __html: BG_PREF_SCRIPT }} />
+        <Suspense fallback={<SiteHeaderShell siteTitle={config.siteTitle} />}>
+          <SiteHeader />
+        </Suspense>
         <main className="container-pad flex-1 py-10 md:py-14">{children}</main>
         <footer className="border-t border-border py-6 text-center text-xs text-text-muted">
           AI 小白课堂 · 用 Claude / Codex 从零开始
