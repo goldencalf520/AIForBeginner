@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getCourseOutlineFull } from "@/lib/db/queries";
+import { getCourseOutlineFull, getCourseCategories } from "@/lib/db/queries";
 import { isAdminViewer } from "@/lib/access";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { VideoUpload } from "@/components/admin/VideoUpload";
@@ -33,7 +33,10 @@ export default async function AdminPage() {
     );
   }
 
-  const courses = await getCourseOutlineFull();
+  const [courses, categories] = await Promise.all([
+    getCourseOutlineFull(),
+    getCourseCategories(),
+  ]);
 
   return (
     <div className="space-y-8">
@@ -46,6 +49,14 @@ export default async function AdminPage() {
         <form action={createCourse} className="grid gap-3 sm:grid-cols-2">
           <input name="title" placeholder="课程标题" required className={fieldCls} />
           <input name="slug" placeholder="slug（URL 唯一标识）" required className={fieldCls} />
+          <select name="categoryId" defaultValue="" className={fieldCls}>
+            <option value="">未分类</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.title}
+              </option>
+            ))}
+          </select>
           <input
             name="sortOrder"
             type="number"
@@ -53,7 +64,7 @@ export default async function AdminPage() {
             defaultValue={courses.length + 1}
             className={fieldCls}
           />
-          <input name="description" placeholder="课程简介" className={fieldCls} />
+          <input name="description" placeholder="课程简介" className={`${fieldCls} sm:col-span-2`} />
           <div className="sm:col-span-2">
             <button type="submit" className={btnPrimary}>
               创建课程
@@ -72,13 +83,25 @@ export default async function AdminPage() {
             <input type="hidden" name="id" value={course.id} />
             <input name="title" defaultValue={course.title} className={fieldCls} />
             <input name="slug" defaultValue={course.slug} className={fieldCls} />
+            <select name="categoryId" defaultValue={course.categoryId ?? ""} className={fieldCls}>
+              <option value="">未分类</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>
+                  {cat.title}
+                </option>
+              ))}
+            </select>
             <input
               name="sortOrder"
               type="number"
               defaultValue={course.sortOrder}
               className={fieldCls}
             />
-            <input name="description" defaultValue={course.description} className={fieldCls} />
+            <input
+              name="description"
+              defaultValue={course.description}
+              className={`${fieldCls} sm:col-span-2`}
+            />
             <div className="flex gap-2 sm:col-span-2">
               <button type="submit" className={btnPrimary}>
                 保存课程

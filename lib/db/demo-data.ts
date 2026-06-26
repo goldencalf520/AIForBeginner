@@ -2,8 +2,9 @@ import { schema } from "./index";
 import type { AppDb } from "./index";
 import { COURSE_AI_ERA_BASICS } from "./courses/ai-era-basics";
 import { COURSE_WORK_TO_WEALTH } from "./courses/work-to-wealth";
+import { DEFAULT_COURSE_CATEGORIES } from "./course-categories";
 
-const { courses, lessons } = schema;
+const { courses, lessons, courseCategories } = schema;
 
 // 用数组拼接 Markdown，避免模板字符串里反引号转义的麻烦；每行一个普通字符串。
 function md(...lines: string[]): string {
@@ -21,6 +22,7 @@ export interface SeedCourse {
   title: string;
   description: string;
   sortOrder: number;
+  categorySlug: string;
   lessons: SeedLesson[];
 }
 
@@ -32,6 +34,7 @@ const COURSE_BASICS: SeedCourse = {
   title: "软件开发基础概念",
   description: "面向零基础：代码、终端、文件、Git、环境变量。建立最小心智模型，为后面装 AI 工具打地基。",
   sortOrder: 10,
+  categorySlug: "ai-dev",
   lessons: [
     {
       slug: "what-is-code",
@@ -224,6 +227,7 @@ const COURSE_TOOLS: SeedCourse = {
   title: "AI 工具下载与安装",
   description: "认识并装好 Claude、Codex 等 AI 编码工具，拿到并安全配置 API key，跑通你的第一句对话。",
   sortOrder: 20,
+  categorySlug: "ai-dev",
   lessons: [
     {
       slug: "ai-tools-overview",
@@ -376,6 +380,7 @@ const COURSE_AGENTS: SeedCourse = {
   title: "开源 Agent 配置",
   description: "理解 Agent，掌握开源 agent 通用的「克隆→装依赖→配密钥→运行」流程，并以 openclaw、pi、hermes 为例实操与选型。",
   sortOrder: 30,
+  categorySlug: "agent",
   lessons: [
     {
       slug: "what-is-agent",
@@ -556,6 +561,7 @@ const COURSE_OPT: SeedCourse = {
   title: "Agent 优化：Skill / MCP / Memory",
   description: "三大杠杆把 agent 调强：Skill 扩能力、MCP 接外部工具与数据、Memory 持久化上下文，最后做一个专属 agent。",
   sortOrder: 40,
+  categorySlug: "agent",
   lessons: [
     {
       slug: "why-optimize",
@@ -750,11 +756,39 @@ export async function seedDemoCourses(db: AppDb): Promise<{ courses: number; les
   await db.delete(lessons);
   await db.delete(courses);
 
+  const categoryIdBySlug = new Map<string, string>();
+  for (const cat of DEFAULT_COURSE_CATEGORIES) {
+    const [row] = await db
+      .insert(courseCategories)
+      .values({
+        slug: cat.slug,
+        title: cat.title,
+        description: cat.description,
+        sortOrder: cat.sortOrder,
+      })
+      .onConflictDoUpdate({
+        target: courseCategories.slug,
+        set: {
+          title: cat.title,
+          description: cat.description,
+          sortOrder: cat.sortOrder,
+        },
+      })
+      .returning();
+    categoryIdBySlug.set(cat.slug, row.id);
+  }
+
   let lessonCount = 0;
   for (const c of DEMO) {
     const [course] = await db
       .insert(courses)
-      .values({ slug: c.slug, title: c.title, description: c.description, sortOrder: c.sortOrder })
+      .values({
+        slug: c.slug,
+        title: c.title,
+        description: c.description,
+        sortOrder: c.sortOrder,
+        categoryId: categoryIdBySlug.get(c.categorySlug) ?? null,
+      })
       .returning();
     await db.insert(lessons).values(
       c.lessons.map((l, i) => ({

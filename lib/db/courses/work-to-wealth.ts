@@ -28,6 +28,7 @@ export const COURSE_WORK_TO_WEALTH: SeedCourse = {
   description:
     "破除客体思维、固定思维与打分思维三大认知陷阱，建立手艺思维与世界模型，打通主业与副业的价值变现路径。",
   sortOrder: 2,
+  categorySlug: "mindset",
   lessons: [
     {
       slug: "first-capital",

@@ -28,6 +28,7 @@ export const COURSE_AI_ERA_BASICS: SeedCourse = {
   description:
     "从 AI 使用者到 AI 构建者的认知升级：环境亲和力、报错耐受力、逻辑描述力，以及 CER 诊断卡与 3C 建设卡方法论。",
   sortOrder: 1,
+  categorySlug: "ai-dev",
   lessons: [
     {
       slug: "mindset-remake",

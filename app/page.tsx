@@ -1,18 +1,22 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronRight, Lock, PlayCircle, Sparkles } from "lucide-react";
-import { getCourseOutline, type CourseWithLessons } from "@/lib/db/queries";
-import { getViewer, lessonBadge, type Viewer } from "@/lib/access";
+import { ChevronRight, Sparkles } from "lucide-react";
+import { getCourseCatalog } from "@/lib/db/queries";
+import { getViewer } from "@/lib/access";
 import { InviteAcquireHint } from "@/components/course/InviteAcquireHint";
+import {
+  CourseCatalog,
+  CourseCatalogFallback,
+} from "@/components/course/CourseCatalog";
 
 export const dynamic = "force-dynamic";
 
-// 首页 = 课程大纲。对所有人公开（含未登录）：展示课程与各节标题。
-// 大纲数据按 tag 缓存且不依赖访问者，先渲染；访问者相关部分（CTA、角标）经
-// Suspense 流式补齐，避免外部鉴权平台延迟阻塞首屏。
+// 首页 = 课程大纲。对所有人公开（含未登录）：按分类展示课程与各节标题。
 export default async function HomePage() {
-  const courses = await getCourseOutline();
+  const catalog = await getCourseCatalog();
+  const courses = catalog.categories.flatMap((c) => c.courses).concat(catalog.uncategorized);
   const totalLessons = courses.reduce((n, c) => n + c.lessons.length, 0);
+  const categoryCount = catalog.categories.filter((c) => c.courses.length > 0).length;
 
   return (
     <div className="space-y-16">
@@ -37,32 +41,31 @@ export default async function HomePage() {
           <Suspense fallback={<HeroCtaFallback />}>
             <HeroCtas />
           </Suspense>
-          <div className="mt-12 grid max-w-md grid-cols-3 gap-6">
+          <div className="mt-12 grid max-w-lg grid-cols-3 gap-6">
+            <Stat value={String(categoryCount || courses.length)} label="个分类" />
             <Stat value={String(courses.length)} label="门课程" />
             <Stat value={String(totalLessons)} label="节内容" />
-            <Stat value="试看" label="注册解锁" />
           </div>
         </div>
       </section>
 
       {/* 课程大纲 */}
       <section id="courses" className="space-y-6">
-        <SectionHeader kicker="课程大纲" title="四大模块，循序渐进" />
+        <SectionHeader kicker="课程大纲" title="按分类浏览，循序渐进" />
         {courses.length === 0 ? (
           <div className="glass-card p-10 text-center text-text-secondary">
-            暂无课程。管理员可在 <span className="text-text-primary">/admin/settings</span> 一键生成演示数据。
+            暂无课程。管理员可在 <span className="text-text-primary">/admin/settings</span>{" "}
+            一键生成演示数据。
           </div>
         ) : (
-          <Suspense fallback={<CourseGrid courses={courses} viewer={null} />}>
-            <CourseGridWithViewer courses={courses} />
+          <Suspense fallback={<CourseCatalogFallback catalog={catalog} />}>
+            <CourseCatalogWithViewer catalog={catalog} />
           </Suspense>
         )}
       </section>
     </div>
   );
 }
-
-// ── 访问者相关（流式）──
 
 async function HeroCtas() {
   const viewer = await getViewer();
@@ -102,71 +105,13 @@ function HeroCtaFallback() {
   );
 }
 
-async function CourseGridWithViewer({ courses }: { courses: CourseWithLessons[] }) {
-  const viewer = await getViewer();
-  return <CourseGrid courses={courses} viewer={viewer} />;
-}
-
-// ── 纯展示：viewer=null 时按未登录态渲染（作为流式 fallback）──
-
-function CourseGrid({
-  courses,
-  viewer,
+async function CourseCatalogWithViewer({
+  catalog,
 }: {
-  courses: CourseWithLessons[];
-  viewer: Viewer | null;
+  catalog: Awaited<ReturnType<typeof getCourseCatalog>>;
 }) {
-  const v = viewer ?? { loggedIn: false, inviteValid: false };
-  return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {courses.map((course, ci) => (
-        <section key={course.id} className="glass-card card-hover relative overflow-hidden p-6">
-          <div className="bg-grid pointer-events-none absolute inset-0 opacity-20" />
-          <div className="relative">
-            <div className="mb-1 flex items-center gap-2">
-              <span className="font-mono text-xs text-primary">
-                {String(ci + 1).padStart(2, "0")}
-              </span>
-              <h2 className="text-lg font-semibold">
-                <Link href={`/courses/${course.slug}`} className="hover:text-primary">
-                  {course.title}
-                </Link>
-              </h2>
-            </div>
-            <p className="mb-4 text-sm text-text-secondary">{course.description}</p>
-
-            <ol className="space-y-1.5">
-              {course.lessons.map((lesson, i) => {
-                const badge = lessonBadge(v, i === 0);
-                return (
-                  <li key={lesson.id}>
-                    <Link
-                      href={`/courses/${course.slug}/${lesson.slug}`}
-                      className="group flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-text-secondary transition-colors hover:bg-card-hover hover:text-text-primary"
-                    >
-                      <span className="font-mono text-xs text-text-muted">{i + 1}.</span>
-                      <span className="flex-1">{lesson.title}</span>
-                      {badge === "trial" ? (
-                        <span className="chip border-success/40 text-success">
-                          <PlayCircle className="h-3 w-3" /> 试看
-                        </span>
-                      ) : badge === "watchable" ? (
-                        <span className="inline-flex items-center gap-1 text-xs text-success">
-                          <PlayCircle className="h-3 w-3" /> 可观看
-                        </span>
-                      ) : (
-                        <Lock className="h-3.5 w-3.5 text-text-muted" />
-                      )}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ol>
-          </div>
-        </section>
-      ))}
-    </div>
-  );
+  const viewer = await getViewer();
+  return <CourseCatalog catalog={catalog} viewer={viewer} />;
 }
 
 function Stat({ value, label }: { value: string; label: string }) {

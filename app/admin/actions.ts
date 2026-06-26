@@ -5,7 +5,7 @@ import { db, schema } from "@/lib/db";
 import { isAdminViewer } from "@/lib/access";
 import { revalidateCourseContent } from "@/lib/revalidate-courses";
 
-const { courses, lessons } = schema;
+const { courses, lessons, courseCategories } = schema;
 
 async function assertAdmin() {
   if (!(await isAdminViewer())) {
@@ -21,6 +21,11 @@ function num(fd: FormData, key: string, fallback = 0): number {
   return Number.isFinite(v) ? v : fallback;
 }
 
+function categoryId(fd: FormData): string | null {
+  const v = str(fd, "categoryId");
+  return v || null;
+}
+
 export async function createCourse(fd: FormData) {
   await assertAdmin();
   await db.insert(courses).values({
@@ -28,6 +33,7 @@ export async function createCourse(fd: FormData) {
     title: str(fd, "title"),
     description: str(fd, "description"),
     sortOrder: num(fd, "sortOrder"),
+    categoryId: categoryId(fd),
   });
   await revalidateCourseContent();
 }
@@ -42,6 +48,7 @@ export async function updateCourse(fd: FormData) {
       title: str(fd, "title"),
       description: str(fd, "description"),
       sortOrder: num(fd, "sortOrder"),
+      categoryId: categoryId(fd),
     })
     .where(eq(courses.id, id));
   await revalidateCourseContent();
