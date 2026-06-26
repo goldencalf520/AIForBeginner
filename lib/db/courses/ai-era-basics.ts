@@ -1,7 +1,24 @@
 import type { SeedCourse } from "../demo-data";
 
+const COURSE_IMG = "/courses/ai-era-basics";
+
 function md(...lines: string[]): string {
   return lines.join("\n");
+}
+
+/** 嵌入 PDF 笔记页截图（已导出至 public/courses/ai-era-basics/） */
+function noteGallery(slug: string, pages: number[]): string {
+  const imgs = pages.flatMap((n) => [
+    `![笔记第 ${n} 页](${COURSE_IMG}/${slug}/page-${n}.png)`,
+    "",
+  ]);
+  return md(
+    "## 图文笔记",
+    "",
+    "以下为课程原文笔记截图，可与下方整理正文对照阅读。",
+    "",
+    ...imgs.slice(0, -1),
+  );
 }
 
 /** 第一章 · AI 时代编程基础 */
@@ -21,6 +38,8 @@ export const COURSE_AI_ERA_BASICS: SeedCourse = {
         "- 理解 AI 时代「编程基础」到底指什么——不是语法，而是与 AI 协作的思维",
         "- 掌握三项核心能力：环境亲和力、报错耐受力、逻辑描述力",
         "- 学会两张卡片：建设卡（3C）与诊断卡（CER）",
+        "",
+        noteGallery("mindset-remake", [1, 2, 3, 4, 5]),
         "",
         "## 课前概述",
         "",
@@ -149,6 +168,8 @@ export const COURSE_AI_ERA_BASICS: SeedCourse = {
         "- 用 AI 辅助安装 Python 与虚拟环境",
         "- 掌握命令行基础操作，理解其相对 GUI 的效率优势",
         "",
+        noteGallery("env-affinity", [1, 2, 3, 4]),
+        "",
         "## 安装 Cursor",
         "",
         "**安装步骤：**",
@@ -265,6 +286,8 @@ export const COURSE_AI_ERA_BASICS: SeedCourse = {
         "- 掌握 CER 模板处理三类常见错误",
         "- 学会用 IDE 与 AI 协同快速修复",
         "",
+        noteGallery("error-tolerance", [1, 2]),
+        "",
         "## 核心观念",
         "",
         "错误信息是编程帮手而非障碍——**信息越详细，AI 处理效果越好**。",
@@ -358,6 +381,8 @@ export const COURSE_AI_ERA_BASICS: SeedCourse = {
         "- 理解自然语言描述与精确编程需求之间的鸿沟",
         "- 用 3C 模板（Context / Components / Criteria）系统化定义需求",
         "- 通过可视化验证与迭代开发，避免 AI 误解",
+        "",
+        noteGallery("logic-description", [1, 2, 3, 4]),
         "",
         "## 问题引入：照片整理",
         "",
@@ -462,6 +487,8 @@ export const COURSE_AI_ERA_BASICS: SeedCourse = {
         "- 完成从 User 到 Builder 的思维转变",
         "- 理解验证成本与迭代能力的重要性",
         "- 明确后续进阶路径",
+        "",
+        noteGallery("user-to-builder", [1, 2, 3, 4]),
         "",
         "## 从理解逻辑到拥有系统",
         "",

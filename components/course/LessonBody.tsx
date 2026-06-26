@@ -49,6 +49,15 @@ export function LessonBody({ markdown }: { markdown: string }) {
           blockquote: (p) => (
             <blockquote className="my-4 border-l-2 border-primary/50 pl-4 text-text-muted" {...p} />
           ),
+          img: ({ alt, ...props }) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              alt={alt ?? "课程笔记插图"}
+              className="my-4 w-full rounded-xl border border-border bg-card object-contain"
+              loading="lazy"
+              {...props}
+            />
+          ),
         }}
       >
         {markdown}
