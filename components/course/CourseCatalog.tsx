@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Lock, PlayCircle } from "lucide-react";
+import { ChevronRight, Lock, PlayCircle } from "lucide-react";
 import type { CourseCatalog as CourseCatalogData, CourseWithLessons } from "@/lib/db/queries";
 import { lessonBadge, type AccessViewer } from "@/lib/access-rules";
 import type { Viewer } from "@/lib/access";
+
+const LESSON_PREVIEW_LIMIT = 5;
 
 export function CourseCatalog({
   catalog,
@@ -94,7 +96,7 @@ function CourseGrid({
             <p className="mb-4 text-sm text-text-secondary">{course.description}</p>
 
             <ol className="space-y-1.5">
-              {course.lessons.map((lesson, i) => {
+              {course.lessons.slice(0, LESSON_PREVIEW_LIMIT).map((lesson, i) => {
                 const badge = lessonBadge(viewer, i === 0);
                 return (
                   <li key={lesson.id}>
@@ -120,6 +122,16 @@ function CourseGrid({
                 );
               })}
             </ol>
+
+            {course.lessons.length > LESSON_PREVIEW_LIMIT && (
+              <Link
+                href={`/courses/${course.slug}`}
+                className="mt-3 inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-card-hover"
+              >
+                更多
+                <ChevronRight className="h-4 w-4" />
+              </Link>
+            )}
           </div>
         </section>
       ))}
