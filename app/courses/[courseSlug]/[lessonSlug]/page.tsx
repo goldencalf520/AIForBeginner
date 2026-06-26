@@ -1,13 +1,13 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { ChevronRight, PlayCircle } from "lucide-react";
+import { PlayCircle } from "lucide-react";
 import { getLesson } from "@/lib/db/queries";
 import { getViewer, lessonAccess } from "@/lib/access";
 import { isLessonCompleted } from "@/lib/db/progress";
 import { getSiteConfig } from "@/lib/settings";
 import { buildLessonMetadata } from "@/lib/metadata";
 import { getPlayableVideoUrl } from "@/lib/blob-video-url";
+import { CourseBreadcrumb } from "@/components/course/CourseBreadcrumb";
 import { LessonContentTabs } from "@/components/course/LessonContentTabs";
 import { VideoPlayer } from "@/components/course/VideoPlayer";
 import { VideoPlaceholder } from "@/components/course/VideoPlaceholder";
@@ -63,15 +63,7 @@ export default async function LessonPage({
 
   return (
     <article className="mx-auto max-w-3xl space-y-8">
-      <nav className="flex items-center gap-1 text-sm text-text-muted">
-        <Link href="/" className="hover:text-text-primary">
-          全部课程
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <Link href={`/courses/${course.slug}`} className="hover:text-text-primary">
-          {course.title}
-        </Link>
-      </nav>
+      <CourseBreadcrumb course={course} lessonTitle={lesson.title} />
 
       <header className="space-y-3">
         <h1 className="heading-display text-balance text-3xl md:text-4xl">{lesson.title}</h1>

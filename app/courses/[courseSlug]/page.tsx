@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CheckCircle2, ChevronRight, Lock, PlayCircle } from "lucide-react";
+import { CheckCircle2, Lock, PlayCircle } from "lucide-react";
 import { getCourseBySlug } from "@/lib/db/queries";
 import { getViewer, lessonAccess, lessonBadge } from "@/lib/access";
 import { getCompletedLessonIds } from "@/lib/db/progress";
 import { getSiteConfig } from "@/lib/settings";
 import { buildCourseMetadata } from "@/lib/metadata";
+import { CourseBreadcrumb } from "@/components/course/CourseBreadcrumb";
 
 export const dynamic = "force-dynamic";
 
@@ -57,21 +58,7 @@ export default async function CoursePage({
 
   return (
     <div className="space-y-8">
-      <nav className="flex flex-wrap items-center gap-1 text-sm text-text-muted">
-        <Link href="/" className="hover:text-text-primary">
-          全部课程
-        </Link>
-        {course.category && (
-          <>
-            <ChevronRight className="h-3.5 w-3.5" />
-            <Link href={`/#category-${course.category.slug}`} className="hover:text-text-primary">
-              {course.category.title}
-            </Link>
-          </>
-        )}
-        <ChevronRight className="h-3.5 w-3.5" />
-        <span className="text-text-secondary">{course.title}</span>
-      </nav>
+      <CourseBreadcrumb course={course} />
 
       <header className="space-y-3">
         <h1 className="heading-display text-balance text-4xl md:text-5xl">{course.title}</h1>
