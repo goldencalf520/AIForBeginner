@@ -1,12 +1,14 @@
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/github-dark.min.css";
 
-// 课程正文（Markdown 渲染）。深色主题排版 + 代码块语法高亮。
+// 课程正文（Markdown 渲染）。GFM 表格 + 代码块语法高亮。
 export function LessonBody({ markdown }: { markdown: string }) {
   return (
     <div className="lesson-body space-y-4 text-[15px] leading-7 text-text-secondary">
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeHighlight]}
         components={{
           h1: (p) => <h1 className="heading-display mt-2 text-2xl text-text-primary" {...p} />,
@@ -22,6 +24,21 @@ export function LessonBody({ markdown }: { markdown: string }) {
               {...p}
             />
           ),
+          table: (p) => (
+            <div className="my-4 overflow-x-auto rounded-xl border border-border">
+              <table className="w-full min-w-[480px] border-collapse text-sm" {...p} />
+            </div>
+          ),
+          thead: (p) => <thead className="border-b border-border bg-card/80" {...p} />,
+          tbody: (p) => <tbody className="divide-y divide-border/60" {...p} />,
+          tr: (p) => <tr className="transition-colors hover:bg-card/40" {...p} />,
+          th: (p) => (
+            <th
+              className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-text-primary"
+              {...p}
+            />
+          ),
+          td: (p) => <td className="px-4 py-2.5 align-top text-text-secondary" {...p} />,
           code: ({ className, children, ...props }) => {
             const isBlock = className?.includes("language-");
             if (isBlock) {
