@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCourseOutlineFull } from "@/lib/db/queries";
 import { isAdminViewer } from "@/lib/access";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { VideoUpload } from "@/components/admin/VideoUpload";
 import {
   createCourse,
@@ -35,22 +36,13 @@ export default async function AdminPage() {
   const courses = await getCourseOutlineFull();
 
   return (
-    <div className="space-y-10">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">内容管理</h1>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/admin/settings" className="underline">
-            设置
-          </Link>
-          <Link href="/" className="underline">
-            查看站点
-          </Link>
-        </nav>
-      </header>
+    <div className="space-y-8">
+      <AdminNav active="content" />
 
       {/* 新建课程 */}
-      <section className="rounded-xl border border-border p-5">
-        <h2 className="mb-3 text-sm font-semibold">新建课程</h2>
+      <section className="glass-card p-5">
+        <h2 className="mb-1 text-sm font-semibold text-text-primary">新建课程</h2>
+        <p className="mb-4 text-xs text-text-muted">创建一门新课程，之后在下方展开编辑章节。</p>
         <form action={createCourse} className="grid gap-3 sm:grid-cols-2">
           <input name="title" placeholder="课程标题" required className={fieldCls} />
           <input name="slug" placeholder="slug（URL 唯一标识）" required className={fieldCls} />
@@ -74,7 +66,7 @@ export default async function AdminPage() {
       {courses.map((course) => (
         <section
           key={course.id}
-          className="space-y-5 rounded-xl border border-border p-5"
+          className="glass-card space-y-5 p-5"
         >
           <form action={updateCourse} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="id" value={course.id} />

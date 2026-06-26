@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { isAdminViewer } from "@/lib/access";
 import { getSiteConfig } from "@/lib/settings";
-import { SettingsForm } from "@/components/admin/SettingsForm";
-import { SeedButton } from "@/components/admin/SeedButton";
+import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminSettingsPanel } from "@/components/admin/AdminSettingsPanel";
 
 export const dynamic = "force-dynamic";
 
@@ -11,9 +10,7 @@ export default async function SettingsPage() {
     return (
       <div className="space-y-3">
         <h1 className="text-xl font-semibold">无权访问</h1>
-        <Link href="/" className="text-sm underline">
-          返回首页
-        </Link>
+        <p className="text-sm text-text-secondary">需要管理员账号。</p>
       </div>
     );
   }
@@ -21,31 +18,9 @@ export default async function SettingsPage() {
   const config = await getSiteConfig();
 
   return (
-    <div className="space-y-10">
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight">设置</h1>
-        <nav className="flex gap-4 text-sm">
-          <Link href="/admin" className="underline">
-            内容管理
-          </Link>
-          <Link href="/" className="underline">
-            查看站点
-          </Link>
-        </nav>
-      </header>
-
-      <section className="glass-card p-5">
-        <h2 className="mb-1 text-sm font-semibold">初始化数据</h2>
-        <p className="mb-4 text-xs text-text-secondary">
-          首次上线点一下即可写入内置的 4 门 / 19 节课程正文；之后用「内容管理」逐条编辑、补充视频或替换内容。
-        </p>
-        <SeedButton />
-      </section>
-
-      <section className="glass-card p-5">
-        <h2 className="mb-4 text-sm font-semibold">外观</h2>
-        <SettingsForm config={config} />
-      </section>
+    <div className="space-y-8">
+      <AdminNav active="settings" />
+      <AdminSettingsPanel config={config} />
     </div>
   );
 }

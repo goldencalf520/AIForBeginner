@@ -2,21 +2,28 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Bot, Image as ImageIcon, Palette, Settings, X } from "lucide-react";
+import { Bot, Palette, Settings, Sparkles, X } from "lucide-react";
+import {
+  SettingsPanelHeader,
+  SettingsSection,
+  SettingsSidebarTabs,
+  type SettingsTabItem,
+} from "@/components/settings/ui";
+import { ThemePicker } from "@/components/settings/ThemePicker";
+import {
+  THEMES,
+  applyThemeToDocument,
+  getTheme,
+  readThemePrefFromStorage,
+  persistThemePref,
+  type ThemeChoice,
+  type ThemeId,
+  type ThemeMode,
+  type ThemePref,
+} from "@/lib/themes";
 
-// 用户个人设置（存浏览器本地，不入服务端）：
-//  1) 背景设置 —— 默认 / 纯色 / 图片，覆盖站点默认背景（仅本机生效）。
-//  2) AI 设置 —— 模型偏好与 API Key 占位（暂未接真实对话，仅持久化备用）。
-
-export const BG_STORAGE_KEY = "afb:bg";
 export const AI_STORAGE_KEY = "afb:ai";
 
-type BgType = "default" | "color" | "image";
-interface BgPref {
-  type: BgType;
-  color: string;
-  imageUrl: string;
-}
 interface AiPref {
   model: string;
   apiKey: string;
@@ -29,70 +36,50 @@ const MODELS = [
   { id: "claude-fable-5", label: "Fable 5" },
 ];
 
-interface SiteDefault {
-  bgType: BgType;
-  bgColor: string;
-  bgImageUrl: string;
-}
+const TABS: SettingsTabItem[] = [
+  {
+    id: "theme",
+    label: "主题",
+    icon: <Palette className="h-4 w-4" />,
+    description: "夜间 / 白天",
+  },
+  {
+    id: "ai",
+    label: "AI 助手",
+    icon: <Bot className="h-4 w-4" />,
+    description: "模型偏好",
+  },
+];
 
-/** 把背景偏好应用到 <body>。type=default 时回落到站点默认（清掉个人内联样式）。 */
-function applyBg(pref: BgPref, fallback: SiteDefault) {
-  const el = document.body;
-  const eff: { type: BgType; color: string; imageUrl: string } =
-    pref.type === "default"
-      ? { type: fallback.bgType, color: fallback.bgColor, imageUrl: fallback.bgImageUrl }
-      : pref;
-
-  if (eff.type === "color" && eff.color) {
-    el.style.background = eff.color;
-    el.style.backgroundImage = "none";
-  } else if (eff.type === "image" && eff.imageUrl) {
-    el.style.background = "";
-    el.style.backgroundImage = `url(${eff.imageUrl})`;
-    el.style.backgroundSize = "cover";
-    el.style.backgroundPosition = "center";
-    el.style.backgroundAttachment = "fixed";
-  } else {
-    // 站点默认（globals.css 的辉光）——清掉所有个人内联背景样式。
-    el.style.background = "";
-    el.style.backgroundImage = "";
-    el.style.backgroundSize = "";
-    el.style.backgroundPosition = "";
-    el.style.backgroundAttachment = "";
-  }
-}
-
-const DEFAULT_BG: BgPref = { type: "default", color: "#0a0a0a", imageUrl: "" };
 const DEFAULT_AI: AiPref = { model: MODELS[0].id, apiKey: "" };
 
-function readPref<T>(key: string, fallback: T): T {
-  // 模态框首屏关闭、值不参与首帧渲染，故惰性读取 localStorage 不会引发 hydration 不一致。
-  if (typeof window === "undefined") return fallback;
+function readAiPref(): AiPref {
+  if (typeof window === "undefined") return DEFAULT_AI;
   try {
-    const raw = localStorage.getItem(key);
-    if (raw) return { ...fallback, ...JSON.parse(raw) };
+    const raw = localStorage.getItem(AI_STORAGE_KEY);
+    if (raw) return { ...DEFAULT_AI, ...JSON.parse(raw) };
   } catch {
     /* ignore */
   }
-  return fallback;
+  return DEFAULT_AI;
 }
 
-export function UserSettings(props: SiteDefault) {
+function initialMode(pref: ThemePref, siteTheme: ThemeId): ThemeMode {
+  if (pref.choice === "site") return getTheme(siteTheme).mode;
+  return getTheme(pref.choice).mode;
+}
+
+export function UserSettings({ siteTheme }: { siteTheme: ThemeId }) {
   const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [tab, setTab] = useState<"bg" | "ai">("bg");
-  const [bg, setBg] = useState<BgPref>(() => readPref(BG_STORAGE_KEY, DEFAULT_BG));
-  const [ai, setAi] = useState<AiPref>(() => readPref(AI_STORAGE_KEY, DEFAULT_AI));
+  const [tab, setTab] = useState("theme");
+  const [themePref, setThemePref] = useState<ThemePref>(() => readThemePrefFromStorage());
+  const [mode, setMode] = useState<ThemeMode>(() =>
+    initialMode(readThemePrefFromStorage(), siteTheme)
+  );
+  const [ai, setAi] = useState<AiPref>(() => readAiPref());
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // 水合后重新应用个人背景：<body style> 由根布局（服务端）控制，hydration 可能覆盖掉
-  // 首屏脚本设的个人背景，这里仅做 DOM 同步（不 setState），把个人偏好补回去。
-  useEffect(() => {
-    applyBg(bg, props);
-    // 只在挂载时执行一次。
+    applyThemeToDocument(themePref.choice, siteTheme);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -110,15 +97,12 @@ export function UserSettings(props: SiteDefault) {
     };
   }, [open]);
 
-  function updateBg(next: BgPref) {
-    setBg(next);
-    try {
-      if (next.type === "default") localStorage.removeItem(BG_STORAGE_KEY);
-      else localStorage.setItem(BG_STORAGE_KEY, JSON.stringify(next));
-    } catch {
-      /* ignore */
-    }
-    applyBg(next, props);
+  function updateTheme(choice: ThemeChoice) {
+    const next = { choice };
+    setThemePref(next);
+    persistThemePref(next);
+    applyThemeToDocument(choice, siteTheme);
+    if (choice !== "site") setMode(getTheme(choice).mode);
   }
 
   function updateAi(next: AiPref) {
@@ -141,11 +125,11 @@ export function UserSettings(props: SiteDefault) {
         <Settings className="h-5 w-5" />
       </button>
 
-      {mounted &&
-        open &&
+      {open &&
+        typeof document !== "undefined" &&
         createPortal(
           <div
-            className="fixed inset-0 z-[200] flex items-start justify-center bg-black/60 p-4 pt-20 backdrop-blur-sm"
+            className="fixed inset-0 z-[200] flex items-start justify-center bg-black/60 p-4 pt-16 backdrop-blur-sm sm:pt-20"
             role="presentation"
             onClick={() => setOpen(false)}
           >
@@ -153,163 +137,102 @@ export function UserSettings(props: SiteDefault) {
               role="dialog"
               aria-modal="true"
               aria-label="个人设置"
-              className="glass-card w-full max-w-md overflow-hidden"
+              className="glass-card flex max-h-[min(680px,calc(100vh-5rem))] w-full max-w-lg flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
-            {/* 头部 + 关闭 */}
-            <div className="flex items-center justify-between border-b border-border px-5 py-3">
-              <span className="heading-display text-lg tracking-wider">设置</span>
-              <button
-                type="button"
-                aria-label="关闭"
-                onClick={() => setOpen(false)}
-                className="-mr-1 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-card-hover hover:text-text-primary"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Tab 切换 */}
-            <div className="flex gap-1 border-b border-border px-3 pt-3">
-              <TabButton active={tab === "bg"} onClick={() => setTab("bg")} icon={<Palette className="h-4 w-4" />}>
-                背景设置
-              </TabButton>
-              <TabButton active={tab === "ai"} onClick={() => setTab("ai")} icon={<Bot className="h-4 w-4" />}>
-                AI 设置
-              </TabButton>
-            </div>
-
-            <div className="space-y-4 p-5">
-              {tab === "bg" ? (
-                <>
-                  <Field label="背景类型">
-                    <div className="grid grid-cols-3 gap-2">
-                      {(["default", "color", "image"] as BgType[]).map((t) => (
-                        <button
-                          key={t}
-                          type="button"
-                          onClick={() => updateBg({ ...bg, type: t })}
-                          className={`rounded-lg border px-3 py-2 text-sm transition-colors ${
-                            bg.type === t
-                              ? "border-primary/60 bg-card-hover text-text-primary"
-                              : "border-border text-text-secondary hover:bg-card-hover"
-                          }`}
-                        >
-                          {t === "default" ? "默认" : t === "color" ? "纯色" : "图片"}
-                        </button>
-                      ))}
-                    </div>
-                  </Field>
-
-                  {bg.type === "color" && (
-                    <Field label="背景颜色">
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="color"
-                          value={bg.color}
-                          onChange={(e) => updateBg({ ...bg, color: e.target.value })}
-                          className="h-10 w-14 cursor-pointer rounded border border-border bg-transparent"
-                        />
-                        <input
-                          type="text"
-                          value={bg.color}
-                          onChange={(e) => updateBg({ ...bg, color: e.target.value })}
-                          className="field font-mono"
-                        />
-                      </div>
-                    </Field>
-                  )}
-
-                  {bg.type === "image" && (
-                    <Field label="背景图片 URL">
-                      <div className="flex items-center gap-2">
-                        <ImageIcon className="h-4 w-4 shrink-0 text-text-muted" />
-                        <input
-                          type="url"
-                          placeholder="https://..."
-                          value={bg.imageUrl}
-                          onChange={(e) => updateBg({ ...bg, imageUrl: e.target.value })}
-                          className="field"
-                        />
-                      </div>
-                    </Field>
-                  )}
-
-                  <p className="text-xs text-text-muted">背景仅保存在当前浏览器，刷新后保留。</p>
-                </>
-              ) : (
-                <>
-                  <Field label="默认模型">
-                    <select
-                      value={ai.model}
-                      onChange={(e) => updateAi({ ...ai, model: e.target.value })}
-                      className="field"
-                    >
-                      {MODELS.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.label}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-
-                  <Field label="API Key">
-                    <input
-                      type="password"
-                      autoComplete="off"
-                      placeholder="sk-ant-..."
-                      value={ai.apiKey}
-                      onChange={(e) => updateAi({ ...ai, apiKey: e.target.value })}
-                      className="field font-mono"
-                    />
-                  </Field>
-
-                  <p className="text-xs text-text-muted">
-                    模型偏好与 Key 仅保存在当前浏览器。站内 AI 对话功能即将上线，届时会沿用此设置。
+              <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
+                <div>
+                  <p className="font-mono text-[10px] uppercase tracking-widest text-text-muted">
+                    个人偏好
                   </p>
-                </>
-              )}
+                  <span className="heading-display text-lg tracking-wider">设置</span>
+                </div>
+                <button
+                  type="button"
+                  aria-label="关闭"
+                  onClick={() => setOpen(false)}
+                  className="-mr-1 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-card-hover hover:text-text-primary"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:flex-row">
+                <SettingsSidebarTabs tabs={TABS} active={tab} onChange={setTab} />
+
+                <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                  {tab === "theme" ? (
+                    <>
+                      <SettingsPanelHeader
+                        title="主题外观"
+                        description="选择夜间或白天模式，再挑选一套预设主题。仅保存在本浏览器。"
+                      />
+                      <SettingsSection title="主题预设">
+                        <ThemePicker
+                          mode={mode}
+                          onModeChange={setMode}
+                          value={themePref.choice}
+                          onChange={updateTheme}
+                          themes={THEMES}
+                          showSiteOption
+                        />
+                      </SettingsSection>
+                    </>
+                  ) : (
+                    <>
+                      <SettingsPanelHeader
+                        title="AI 助手"
+                        description="模型偏好与 API Key 预置，站内对话功能上线后自动沿用。"
+                      />
+                      <div className="space-y-4">
+                        <SettingsSection title="模型">
+                          <label className="block space-y-1.5">
+                            <span className="text-xs font-medium text-text-secondary">默认模型</span>
+                            <select
+                              value={ai.model}
+                              onChange={(e) => updateAi({ ...ai, model: e.target.value })}
+                              className="field"
+                            >
+                              {MODELS.map((m) => (
+                                <option key={m.id} value={m.id}>
+                                  {m.label}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </SettingsSection>
+                        <SettingsSection title="凭据">
+                          <label className="block space-y-1.5">
+                            <span className="text-xs font-medium text-text-secondary">API Key</span>
+                            <input
+                              type="password"
+                              autoComplete="off"
+                              placeholder="sk-ant-..."
+                              value={ai.apiKey}
+                              onChange={(e) => updateAi({ ...ai, apiKey: e.target.value })}
+                              className="field font-mono"
+                            />
+                            <p className="text-xs text-text-muted">
+                              仅保存在本机，不会上传到服务器。
+                            </p>
+                          </label>
+                        </SettingsSection>
+                        <div className="flex items-start gap-2 rounded-lg border border-border/60 bg-card/30 px-3 py-2.5 text-xs text-text-muted">
+                          <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" />
+                          <span>修改后自动保存，无需点击确认按钮。</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
-          </div>
-        </div>,
-          document.body
+          </div>,
+          document.body,
         )}
     </>
   );
 }
 
-function TabButton({
-  active,
-  onClick,
-  icon,
-  children,
-}: {
-  active: boolean;
-  onClick: () => void;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex items-center gap-1.5 rounded-t-lg border-b-2 px-3 py-2 text-sm transition-colors ${
-        active
-          ? "border-primary text-text-primary"
-          : "border-transparent text-text-secondary hover:text-text-primary"
-      }`}
-    >
-      {icon}
-      {children}
-    </button>
-  );
-}
-
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-xs font-medium text-text-secondary">{label}</span>
-      {children}
-    </label>
-  );
-}
+// 兼容旧引用
+export const BG_STORAGE_KEY = "afb:bg";

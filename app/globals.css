@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ── 设计系统：参照 FightFlow（深色 + 搏击红 + 金）──────────────────────────── */
+/* ── 设计系统：默认主题 = 炽焰 ember（深色）──────────────────────────────── */
 @theme {
   --color-background: #0a0a0b;
   --color-card: #15161a;
@@ -22,12 +22,132 @@
   --color-text-secondary: #a3a3a8;
   --color-text-muted: #6b6b70;
 
+  --grid-line: rgba(255, 255, 255, 0.03);
+  --glow-a: rgba(230, 57, 70, 0.12);
+  --glow-b: rgba(255, 183, 3, 0.06);
+
   --font-display: var(--font-bebas), var(--font-geist-sans), "Noto Sans SC", system-ui, sans-serif;
   --font-sans: var(--font-geist-sans), "Noto Sans SC", "PingFang SC", system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), "JetBrains Mono", Menlo, monospace;
 }
 
-:root {
+/* ── 夜间主题 ─────────────────────────────────────────────────────────────── */
+[data-theme="ember"] {
+  color-scheme: dark;
+}
+
+[data-theme="midnight"] {
+  color-scheme: dark;
+  --color-background: #070b14;
+  --color-card: #0f1623;
+  --color-card-hover: #151d2e;
+  --color-border: #243044;
+  --color-primary: #3b82f6;
+  --color-primary-hover: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-accent: #22d3ee;
+  --color-accent-hover: #06b6d4;
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-text-primary: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --glow-a: rgba(59, 130, 246, 0.14);
+  --glow-b: rgba(34, 211, 238, 0.08);
+}
+
+[data-theme="forest"] {
+  color-scheme: dark;
+  --color-background: #081210;
+  --color-card: #0f1a17;
+  --color-card-hover: #152420;
+  --color-border: #243832;
+  --color-primary: #10b981;
+  --color-primary-hover: #059669;
+  --color-primary-dark: #047857;
+  --color-accent: #a3e635;
+  --color-accent-hover: #84cc16;
+  --color-success: #4ade80;
+  --color-warning: #facc15;
+  --color-danger: #f87171;
+  --color-text-primary: #ecfdf5;
+  --color-text-secondary: #94a3a8;
+  --color-text-muted: #6b7280;
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --glow-a: rgba(16, 185, 129, 0.12);
+  --glow-b: rgba(163, 230, 53, 0.06);
+}
+
+/* ── 白天主题 ─────────────────────────────────────────────────────────────── */
+[data-theme="daybreak"] {
+  color-scheme: light;
+  --color-background: #f5f7fb;
+  --color-card: #ffffff;
+  --color-card-hover: #f0f4fa;
+  --color-border: #dce3ef;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-dark: #1e40af;
+  --color-accent: #0ea5e9;
+  --color-accent-hover: #0284c7;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --grid-line: rgba(15, 23, 42, 0.06);
+  --glow-a: rgba(37, 99, 235, 0.08);
+  --glow-b: rgba(14, 165, 233, 0.05);
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --color-background: #faf6f0;
+  --color-card: #fffdf9;
+  --color-card-hover: #f5efe6;
+  --color-border: #e8ddd0;
+  --color-primary: #ea580c;
+  --color-primary-hover: #c2410c;
+  --color-primary-dark: #9a3412;
+  --color-accent: #f59e0b;
+  --color-accent-hover: #d97706;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-text-primary: #292524;
+  --color-text-secondary: #57534e;
+  --color-text-muted: #a8a29e;
+  --grid-line: rgba(41, 37, 36, 0.06);
+  --glow-a: rgba(234, 88, 12, 0.08);
+  --glow-b: rgba(245, 158, 11, 0.05);
+}
+
+[data-theme="snow"] {
+  color-scheme: light;
+  --color-background: #f8fafc;
+  --color-card: #ffffff;
+  --color-card-hover: #f1f5f9;
+  --color-border: #e2e8f0;
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-dark: #3730a3;
+  --color-accent: #6366f1;
+  --color-accent-hover: #4f46e5;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94a3b8;
+  --grid-line: rgba(15, 23, 42, 0.05);
+  --glow-a: rgba(79, 70, 229, 0.07);
+  --glow-b: rgba(99, 102, 241, 0.04);
+}
+
+html {
   color-scheme: dark;
 }
 
@@ -39,10 +159,9 @@ body {
 }
 
 body {
-  /* 默认背景：红/金双径向辉光（背景设置为「默认」时生效；纯色/图片由 layout 内联覆盖）。 */
   background-image:
-    radial-gradient(circle at 20% -10%, rgba(230, 57, 70, 0.12), transparent 50%),
-    radial-gradient(circle at 80% 0%, rgba(255, 183, 3, 0.06), transparent 50%);
+    radial-gradient(circle at 20% -10%, var(--glow-a), transparent 50%),
+    radial-gradient(circle at 80% 0%, var(--glow-b), transparent 50%);
   background-attachment: fixed;
   font-family: var(--font-sans);
 }
@@ -52,7 +171,6 @@ body {
   color: #fff;
 }
 
-/* ── 组件类 ──────────────────────────────────────────────────────────────── */
 @layer components {
   .container-pad {
     @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
@@ -102,11 +220,11 @@ body {
   }
   .bg-grid {
     background-image:
-      linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
     background-size: 40px 40px;
   }
   .bg-radial-glow {
-    background-image: radial-gradient(circle at 50% 0%, rgba(230, 57, 70, 0.15), transparent 60%);
+    background-image: radial-gradient(circle at 50% 0%, var(--glow-a), transparent 60%);
   }
 }

@@ -42,11 +42,7 @@ export async function SiteHeader() {
         </Link>
 
         <nav className="relative z-10 flex shrink-0 items-center gap-2 text-sm">
-          <UserSettings
-            bgType={config.bgType}
-            bgColor={config.bgColor}
-            bgImageUrl={config.bgImageUrl}
-          />
+          <UserSettings siteTheme={config.siteTheme} />
           {!viewer.loggedIn && (
             <>
               <Link href="/auth/login" className="btn-ghost">

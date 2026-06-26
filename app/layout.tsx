@@ -5,8 +5,9 @@ import "./globals.css";
 import { SiteHeader, SiteHeaderShell } from "@/components/SiteHeader";
 import { getSiteConfig } from "@/lib/settings";
 
-// 首屏前应用个人背景偏好（localStorage），避免站点默认背景 → 个人背景的闪烁。
-const BG_PREF_SCRIPT = `(function(){try{var s=localStorage.getItem('afb:bg');if(!s)return;var b=JSON.parse(s);var el=document.body;if(b.type==='color'&&b.color){el.style.background=b.color;el.style.backgroundImage='none';}else if(b.type==='image'&&b.imageUrl){el.style.backgroundImage='url('+b.imageUrl+')';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundAttachment='fixed';}}catch(e){}})();`;
+function themeBootScript(siteTheme: string): string {
+  return `(function(){try{var site=${JSON.stringify(siteTheme)};var s=localStorage.getItem("afb:theme");var choice="site";if(s){var p=JSON.parse(s);if(p.choice)choice=p.choice;}var id=choice==="site"?site:choice;var modes={ember:"dark",midnight:"dark",forest:"dark",daybreak:"light",paper:"light",snow:"light"};document.documentElement.dataset.theme=id;document.documentElement.style.colorScheme=modes[id]||"dark";}catch(e){}})();`;
+}
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,7 +19,6 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// 展示字体（大标题）：Bebas Neue，呼应 FightFlow 的硬朗风格。
 const bebas = Bebas_Neue({
   variable: "--font-bebas",
   weight: "400",
@@ -43,26 +43,17 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const config = await getSiteConfig();
-  // 背景设置：纯色 / 图片 / 默认（沿用 globals.css 的主题色）。
-  const bodyStyle: React.CSSProperties =
-    config.bgType === "color"
-      ? { background: config.bgColor }
-      : config.bgType === "image" && config.bgImageUrl
-        ? {
-            backgroundImage: `url(${config.bgImageUrl})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-            backgroundAttachment: "fixed",
-          }
-        : {};
 
   return (
     <html
       lang="zh-CN"
+      data-theme={config.siteTheme}
       className={`${geistSans.variable} ${geistMono.variable} ${bebas.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col" style={bodyStyle}>
-        <script dangerouslySetInnerHTML={{ __html: BG_PREF_SCRIPT }} />
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeBootScript(config.siteTheme) }} />
+      </head>
+      <body className="flex min-h-full flex-col">
         <Suspense fallback={<SiteHeaderShell siteTitle={config.siteTitle} />}>
           <SiteHeader />
         </Suspense>
