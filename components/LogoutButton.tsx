@@ -17,7 +17,12 @@ export function LogoutButton() {
     }
   }
   return (
-    <button onClick={logout} disabled={loading} className="btn-ghost">
+    <button
+      type="button"
+      onClick={logout}
+      disabled={loading}
+      className="btn-ghost relative shrink-0"
+    >
       {loading ? "退出中…" : "退出"}
     </button>
   );

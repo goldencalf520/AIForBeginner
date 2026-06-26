@@ -1,5 +1,6 @@
 import { schema } from "./index";
 import type { AppDb } from "./index";
+import { COURSE_AI_ERA_BASICS } from "./courses/ai-era-basics";
 
 const { courses, lessons } = schema;
 
@@ -8,13 +9,13 @@ function md(...lines: string[]): string {
   return lines.join("\n");
 }
 
-interface SeedLesson {
+export interface SeedLesson {
   slug: string;
   title: string;
   body: string;
   dur?: number;
 }
-interface SeedCourse {
+export interface SeedCourse {
   slug: string;
   title: string;
   description: string;
@@ -29,7 +30,7 @@ const COURSE_BASICS: SeedCourse = {
   slug: "dev-basics",
   title: "软件开发基础概念",
   description: "面向零基础：代码、终端、文件、Git、环境变量。建立最小心智模型，为后面装 AI 工具打地基。",
-  sortOrder: 1,
+  sortOrder: 10,
   lessons: [
     {
       slug: "what-is-code",
@@ -221,7 +222,7 @@ const COURSE_TOOLS: SeedCourse = {
   slug: "ai-tools-setup",
   title: "AI 工具下载与安装",
   description: "认识并装好 Claude、Codex 等 AI 编码工具，拿到并安全配置 API key，跑通你的第一句对话。",
-  sortOrder: 2,
+  sortOrder: 20,
   lessons: [
     {
       slug: "ai-tools-overview",
@@ -373,7 +374,7 @@ const COURSE_AGENTS: SeedCourse = {
   slug: "open-agents",
   title: "开源 Agent 配置",
   description: "理解 Agent，掌握开源 agent 通用的「克隆→装依赖→配密钥→运行」流程，并以 openclaw、pi、hermes 为例实操与选型。",
-  sortOrder: 3,
+  sortOrder: 30,
   lessons: [
     {
       slug: "what-is-agent",
@@ -553,7 +554,7 @@ const COURSE_OPT: SeedCourse = {
   slug: "agent-optimization",
   title: "Agent 优化：Skill / MCP / Memory",
   description: "三大杠杆把 agent 调强：Skill 扩能力、MCP 接外部工具与数据、Memory 持久化上下文，最后做一个专属 agent。",
-  sortOrder: 4,
+  sortOrder: 40,
   lessons: [
     {
       slug: "why-optimize",
@@ -731,7 +732,13 @@ const COURSE_OPT: SeedCourse = {
   ],
 };
 
-export const DEMO: SeedCourse[] = [COURSE_BASICS, COURSE_TOOLS, COURSE_AGENTS, COURSE_OPT];
+export const DEMO: SeedCourse[] = [
+  COURSE_AI_ERA_BASICS,
+  COURSE_BASICS,
+  COURSE_TOOLS,
+  COURSE_AGENTS,
+  COURSE_OPT,
+];
 
 /**
  * 清空课程/章节并写入课程内容。⚠️ 会删除现有全部课程内容，仅用于初始化/重置。

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Bot, Image as ImageIcon, Palette, Settings, X } from "lucide-react";
 
 // 用户个人设置（存浏览器本地，不入服务端）：
@@ -78,9 +79,14 @@ function readPref<T>(key: string, fallback: T): T {
 
 export function UserSettings(props: SiteDefault) {
   const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<"bg" | "ai">("bg");
   const [bg, setBg] = useState<BgPref>(() => readPref(BG_STORAGE_KEY, DEFAULT_BG));
   const [ai, setAi] = useState<AiPref>(() => readPref(AI_STORAGE_KEY, DEFAULT_AI));
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // 水合后重新应用个人背景：<body style> 由根布局（服务端）控制，hydration 可能覆盖掉
   // 首屏脚本设的个人背景，这里仅做 DOM 同步（不 setState），把个人偏好补回去。
@@ -89,6 +95,20 @@ export function UserSettings(props: SiteDefault) {
     // 只在挂载时执行一次。
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = prev;
+    };
+  }, [open]);
 
   function updateBg(next: BgPref) {
     setBg(next);
@@ -121,15 +141,21 @@ export function UserSettings(props: SiteDefault) {
         <Settings className="h-5 w-5" />
       </button>
 
-      {open && (
-        <div
-          className="fixed inset-0 z-[100] flex items-start justify-center bg-black/60 p-4 pt-20 backdrop-blur-sm"
-          onClick={() => setOpen(false)}
-        >
+      {mounted &&
+        open &&
+        createPortal(
           <div
-            className="glass-card w-full max-w-md overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-[200] flex items-start justify-center bg-black/60 p-4 pt-20 backdrop-blur-sm"
+            role="presentation"
+            onClick={() => setOpen(false)}
           >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="个人设置"
+              className="glass-card w-full max-w-md overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
             {/* 头部 + 关闭 */}
             <div className="flex items-center justify-between border-b border-border px-5 py-3">
               <span className="heading-display text-lg tracking-wider">设置</span>
@@ -137,7 +163,7 @@ export function UserSettings(props: SiteDefault) {
                 type="button"
                 aria-label="关闭"
                 onClick={() => setOpen(false)}
-                className="text-text-muted transition-colors hover:text-text-primary"
+                className="-mr-1 rounded-lg p-1.5 text-text-muted transition-colors hover:bg-card-hover hover:text-text-primary"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -245,8 +271,9 @@ export function UserSettings(props: SiteDefault) {
               )}
             </div>
           </div>
-        </div>
-      )}
+        </div>,
+          document.body
+        )}
     </>
   );
 }
