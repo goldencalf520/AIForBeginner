@@ -1,6 +1,7 @@
 import { schema } from "./index";
 import type { AppDb } from "./index";
 import { COURSE_AI_ERA_BASICS } from "./courses/ai-era-basics";
+import { COURSE_WORK_TO_WEALTH } from "./courses/work-to-wealth";
 
 const { courses, lessons } = schema;
 
@@ -734,6 +735,7 @@ const COURSE_OPT: SeedCourse = {
 
 export const DEMO: SeedCourse[] = [
   COURSE_AI_ERA_BASICS,
+  COURSE_WORK_TO_WEALTH,
   COURSE_BASICS,
   COURSE_TOOLS,
   COURSE_AGENTS,
