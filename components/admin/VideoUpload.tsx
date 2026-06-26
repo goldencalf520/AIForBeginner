@@ -3,6 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
+import { BLOB_MULTIPART_UPLOAD_MIN_BYTES } from "@/lib/blob-upload-policy";
 import { blobPathname } from "@/lib/blob-pathname";
 
 // 视频直传 Vercel Blob。选文件后点「上传」→ URL 回填 → 再点表单「保存本节」入库。
@@ -42,7 +43,7 @@ export function VideoUpload({
         access: "public",
         handleUploadUrl: "/api/admin/blob-upload",
         contentType: file.type || undefined,
-        multipart: file.size > 8 * 1024 * 1024,
+        multipart: file.size > BLOB_MULTIPART_UPLOAD_MIN_BYTES,
         onUploadProgress: (e) => setProgress(Math.round(e.percentage)),
       });
       setUrl(blob.url);
