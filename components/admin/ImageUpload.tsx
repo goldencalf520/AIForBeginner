@@ -2,6 +2,7 @@
 
 import { upload } from "@vercel/blob/client";
 import { useRef, useState } from "react";
+import { blobPathname } from "@/lib/blob-pathname";
 
 // 图片直传 Vercel Blob（背景图等）。上传成功后把 URL 回填到 name 指定的 input，随表单提交。
 export function ImageUpload({
@@ -22,9 +23,11 @@ export function ImageUpload({
     setError(null);
     setProgress(0);
     try {
-      const blob = await upload(file.name, file, {
+      const pathname = blobPathname(file.name, "images");
+      const blob = await upload(pathname, file, {
         access: "public",
         handleUploadUrl: "/api/admin/blob-upload",
+        contentType: file.type || undefined,
         onUploadProgress: (e) => setProgress(Math.round(e.percentage)),
       });
       setUrl(blob.url);

@@ -3,6 +3,7 @@
 import { upload } from "@vercel/blob/client";
 import { Upload } from "lucide-react";
 import { useRef, useState } from "react";
+import { blobPathname } from "@/lib/blob-pathname";
 
 // 视频直传 Vercel Blob。选文件后点「上传」→ URL 回填 → 再点表单「保存本节」入库。
 export function VideoUpload({
@@ -36,15 +37,23 @@ export function VideoUpload({
     setUploading(true);
     setProgress(0);
     try {
-      const blob = await upload(file.name, file, {
+      const pathname = blobPathname(file.name, "videos");
+      const blob = await upload(pathname, file, {
         access: "public",
         handleUploadUrl: "/api/admin/blob-upload",
+        contentType: file.type || undefined,
+        multipart: file.size > 8 * 1024 * 1024,
         onUploadProgress: (e) => setProgress(Math.round(e.percentage)),
       });
       setUrl(blob.url);
       setProgress(100);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "上传失败");
+      const msg = err instanceof Error ? err.message : "上传失败";
+      const hint =
+        msg.includes("Failed to fetch") || msg.includes("client token")
+          ? "（请确认 Vercel 项目已配置 BLOB_READ_WRITE_TOKEN 并重新部署）"
+          : "";
+      setError(`${msg}${hint}`);
       setProgress(null);
     } finally {
       setUploading(false);
