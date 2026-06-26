@@ -19,19 +19,19 @@ const TABS: SettingsTabItem[] = [
   {
     id: "site",
     label: "站点信息",
-    icon: <Globe className="h-4 w-4" />,
+    icon: <Globe className="h-5 w-5" />,
     description: "标题与品牌",
   },
   {
     id: "appearance",
     label: "主题外观",
-    icon: <Palette className="h-4 w-4" />,
+    icon: <Palette className="h-5 w-5" />,
     description: "默认主题",
   },
   {
     id: "data",
     label: "数据管理",
-    icon: <Database className="h-4 w-4" />,
+    icon: <Database className="h-5 w-5" />,
     description: "初始化课程",
   },
 ];

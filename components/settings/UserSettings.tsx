@@ -40,13 +40,13 @@ const TABS: SettingsTabItem[] = [
   {
     id: "theme",
     label: "主题",
-    icon: <Palette className="h-4 w-4" />,
+    icon: <Palette className="h-5 w-5" />,
     description: "夜间 / 白天",
   },
   {
     id: "ai",
     label: "AI 助手",
-    icon: <Bot className="h-4 w-4" />,
+    icon: <Bot className="h-5 w-5" />,
     description: "模型偏好",
   },
 ];
@@ -120,9 +120,9 @@ export function UserSettings({ siteTheme }: { siteTheme: ThemeId }) {
         type="button"
         aria-label="设置"
         onClick={() => setOpen(true)}
-        className="btn-ghost px-2"
+        className="btn-ghost px-2.5 py-2"
       >
-        <Settings className="h-5 w-5" />
+        <Settings className="h-[1.35rem] w-[1.35rem]" />
       </button>
 
       {open &&
@@ -137,7 +137,7 @@ export function UserSettings({ siteTheme }: { siteTheme: ThemeId }) {
               role="dialog"
               aria-modal="true"
               aria-label="个人设置"
-              className="glass-card flex max-h-[min(680px,calc(100vh-5rem))] w-full max-w-lg flex-col overflow-hidden"
+              className="glass-card flex max-h-[min(720px,calc(100vh-4rem))] w-full max-w-2xl flex-col overflow-hidden"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-3.5">
@@ -160,23 +160,21 @@ export function UserSettings({ siteTheme }: { siteTheme: ThemeId }) {
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:flex-row">
                 <SettingsSidebarTabs tabs={TABS} active={tab} onChange={setTab} />
 
-                <div className="min-h-0 flex-1 overflow-y-auto p-5">
+                <div className="min-h-0 flex-1 overflow-y-auto p-6 sm:p-7">
                   {tab === "theme" ? (
                     <>
                       <SettingsPanelHeader
                         title="主题外观"
                         description="选择夜间或白天模式，再挑选一套预设主题。仅保存在本浏览器。"
                       />
-                      <SettingsSection title="主题预设">
-                        <ThemePicker
-                          mode={mode}
-                          onModeChange={setMode}
-                          value={themePref.choice}
-                          onChange={updateTheme}
-                          themes={THEMES}
-                          showSiteOption
-                        />
-                      </SettingsSection>
+                      <ThemePicker
+                        mode={mode}
+                        onModeChange={setMode}
+                        value={themePref.choice}
+                        onChange={updateTheme}
+                        themes={THEMES}
+                        showSiteOption
+                      />
                     </>
                   ) : (
                     <>

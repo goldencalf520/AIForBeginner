@@ -25,8 +25,8 @@ export function ThemePicker({
   const filtered = themes.filter((t) => t.mode === mode);
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-2">
+    <div className="space-y-5">
+      <div className="grid grid-cols-2 gap-3">
         {(
           [
             ["dark", "夜间模式"],
@@ -37,7 +37,7 @@ export function ThemePicker({
             key={id}
             type="button"
             onClick={() => onModeChange(id)}
-            className={`rounded-lg border px-3 py-2.5 text-sm transition-colors ${
+            className={`rounded-xl border px-4 py-3.5 text-sm font-medium transition-colors ${
               mode === id
                 ? "border-primary/60 bg-primary/10 text-text-primary ring-1 ring-primary/20"
                 : "border-border text-text-secondary hover:border-primary/30 hover:bg-card-hover"
@@ -48,7 +48,7 @@ export function ThemePicker({
         ))}
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3">
         {showSiteOption && (
           <ThemeCard
             selected={value === "site"}
@@ -94,14 +94,14 @@ function ThemeCard({
     <button
       type="button"
       onClick={onSelect}
-      className={`relative flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-all ${
+      className={`relative flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-all ${
         selected
           ? "border-primary/60 bg-primary/5 ring-1 ring-primary/25"
           : "border-border bg-card/30 hover:border-primary/30 hover:bg-card-hover"
       }`}
     >
       <span
-        className="mt-0.5 flex h-12 w-12 shrink-0 flex-col overflow-hidden rounded-lg border border-border/80 shadow-inner"
+        className="flex h-14 w-14 shrink-0 flex-col overflow-hidden rounded-lg border border-border/80 shadow-inner"
         aria-hidden
       >
         <span className="h-1/2 w-full" style={{ background: bg }} />
@@ -110,16 +110,16 @@ function ThemeCard({
           <span className="h-full w-1/2" style={{ background: accent }} />
         </span>
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5 text-sm font-medium text-text-primary">
+      <span className="min-w-0 flex-1 pr-6">
+        <span className="flex items-center gap-2 text-base font-medium text-text-primary">
           {icon}
           {label}
         </span>
-        <span className="mt-0.5 block text-xs leading-snug text-text-muted">{description}</span>
+        <span className="mt-1 block text-sm leading-relaxed text-text-muted">{description}</span>
       </span>
       {selected && (
-        <span className="absolute right-2.5 top-2.5 rounded-full bg-primary p-0.5 text-white">
-          <Check className="h-3 w-3" />
+        <span className="absolute right-3 top-3 rounded-full bg-primary p-1 text-white">
+          <Check className="h-3.5 w-3.5" />
         </span>
       )}
     </button>

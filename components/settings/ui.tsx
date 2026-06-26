@@ -22,8 +22,8 @@ export function SettingsSection({
   className?: string;
 }) {
   return (
-    <section className={`rounded-xl border border-border bg-card/40 p-4 ${className}`}>
-      <div className="mb-4 space-y-1">
+    <section className={`rounded-xl border border-border bg-card/40 p-5 ${className}`}>
+      <div className="mb-4 space-y-1.5">
         <h3 className="text-sm font-semibold text-text-primary">{title}</h3>
         {description && <p className="text-xs leading-relaxed text-text-muted">{description}</p>}
       </div>
@@ -62,7 +62,7 @@ export function SettingsSidebarTabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <nav className="flex shrink-0 flex-col gap-1 border-b border-border p-2 sm:w-44 sm:border-b-0 sm:border-r sm:p-3">
+    <nav className="flex shrink-0 flex-col gap-2 border-b border-border p-3 sm:w-52 sm:border-b-0 sm:border-r sm:p-4">
       {tabs.map((tab) => {
         const selected = active === tab.id;
         return (
@@ -70,19 +70,19 @@ export function SettingsSidebarTabs({
             key={tab.id}
             type="button"
             onClick={() => onChange(tab.id)}
-            className={`flex w-full items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors ${
+            className={`flex w-full items-center gap-3 rounded-xl px-4 py-3.5 text-left transition-colors ${
               selected
                 ? "bg-primary/10 text-text-primary ring-1 ring-primary/30"
                 : "text-text-secondary hover:bg-card-hover hover:text-text-primary"
             }`}
           >
-            <span className={`mt-0.5 shrink-0 ${selected ? "text-primary" : "text-text-muted"}`}>
+            <span className={`shrink-0 ${selected ? "text-primary" : "text-text-muted"}`}>
               {tab.icon}
             </span>
             <span className="min-w-0">
-              <span className="block text-sm font-medium">{tab.label}</span>
+              <span className="block text-base font-medium leading-tight">{tab.label}</span>
               {tab.description && (
-                <span className="mt-0.5 block text-[11px] leading-snug text-text-muted">
+                <span className="mt-1 block text-xs leading-snug text-text-muted">
                   {tab.description}
                 </span>
               )}
@@ -167,9 +167,9 @@ export function SettingsPanelHeader({
   description?: string;
 }) {
   return (
-    <div className="mb-4 space-y-1 border-b border-border/60 pb-4">
-      <h2 className="text-base font-semibold text-text-primary">{title}</h2>
-      {description && <p className="text-sm text-text-muted">{description}</p>}
+    <div className="mb-5 space-y-2 border-b border-border/60 pb-5">
+      <h2 className="text-lg font-semibold text-text-primary">{title}</h2>
+      {description && <p className="text-sm leading-relaxed text-text-muted">{description}</p>}
     </div>
   );
 }
