@@ -21,6 +21,17 @@ function noteGallery(slug: string, pages: number[]): string {
   );
 }
 
+function generatedLessonBody(slug: string, title: string, pages: number[]): string {
+  return md(
+    "## 这节你会学到",
+    `- 围绕「${title}」梳理本节核心观点`,
+    "- 结合图文笔记回看关键案例、时间点与核心论证",
+    "- 为后续整理正文保留完整图文笔记入口",
+    "",
+    noteGallery(slug, pages)
+  );
+}
+
 /** 从「会工作」到「会赚钱」· 认知觉醒模块 */
 export const COURSE_WORK_TO_WEALTH: SeedCourse = {
   slug: "work-to-wealth",
@@ -29,6 +40,23 @@ export const COURSE_WORK_TO_WEALTH: SeedCourse = {
     "破除客体思维、固定思维与打分思维三大认知陷阱，建立手艺思维与世界模型，打通主业与副业的价值变现路径。",
   sortOrder: 2,
   categorySlug: "mindset",
+  attachments: [
+    {
+      title: "第一部分讲义",
+      url: "https://rrcfnlt1mfrx5yrw.private.blob.vercel-storage.com/attachments/work-to-wealth/part-1.pdf",
+      sizeLabel: "55 MB",
+    },
+    {
+      title: "第三部分讲义",
+      url: "https://rrcfnlt1mfrx5yrw.private.blob.vercel-storage.com/attachments/work-to-wealth/part-3.pdf",
+      sizeLabel: "98 MB",
+    },
+    {
+      title: "第四部分讲义",
+      url: "https://rrcfnlt1mfrx5yrw.private.blob.vercel-storage.com/attachments/work-to-wealth/part-4.pdf",
+      sizeLabel: "23 MB",
+    },
+  ],
   lessons: [
     {
       slug: "first-capital",
@@ -748,6 +776,108 @@ export const COURSE_WORK_TO_WEALTH: SeedCourse = {
         "",
         "认知觉醒模块至此告一段落。你已掌握三大思维陷阱的识别与转换方法，以及手艺思维与探索模型的底层逻辑。下一模块将进入财富自由公式与行动指南，把认知转化为可执行的路径。",
       ),
+    },
+    {
+      slug: "wealth-freedom-feasible",
+      title: "「财富自由」是可行的，前提是正确认识它",
+      dur: 1389,
+      body: generatedLessonBody("wealth-freedom-feasible", "「财富自由」是可行的，前提是正确认识它", [1, 2, 3, 4, 5, 6]),
+    },
+    {
+      slug: "wealth-traps",
+      title: "破解财富自由迷思：三个常见的「破财」陷阱",
+      dur: 1106,
+      body: generatedLessonBody("wealth-traps", "破解财富自由迷思：三个常见的「破财」陷阱", [1, 2, 3, 4]),
+    },
+    {
+      slug: "personal-value-formula",
+      title: "获得财富自由的底层逻辑：「个人价值公式」",
+      dur: 1558,
+      body: generatedLessonBody("personal-value-formula", "获得财富自由的底层逻辑：「个人价值公式」", [1, 2, 3, 4, 5]),
+    },
+    {
+      slug: "maximize-odds",
+      title: "打工人运用公式，最大化自己的赢面的具体路径",
+      dur: 1656,
+      body: generatedLessonBody("maximize-odds", "打工人运用公式，最大化自己的赢面的具体路径", [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    },
+    {
+      slug: "choose-before-action-theory",
+      title: "强者成事先做选择：道天地将法 - 理论篇",
+      dur: 1313,
+      body: generatedLessonBody("choose-before-action-theory", "强者成事先做选择：道天地将法 - 理论篇", [1, 2, 3, 4, 5]),
+    },
+    {
+      slug: "choose-before-action-practice",
+      title: "强者成事先做选择：道天地将法 - 实践篇",
+      dur: 1176,
+      body: generatedLessonBody("choose-before-action-practice", "强者成事先做选择：道天地将法 - 实践篇", [1, 2, 3, 4]),
+    },
+    {
+      slug: "mainline-work",
+      title: "10%的工作是有意义的 —— 工作如何抓主线",
+      dur: 1389,
+      body: generatedLessonBody("mainline-work", "10%的工作是有意义的 —— 工作如何抓主线", [1, 2, 3, 4, 5, 6, 7, 8, 9]),
+    },
+    {
+      slug: "business-logic-belief",
+      title: "道：捋清商业底层逻辑，才能建立价值信念感",
+      dur: 1256,
+      body: generatedLessonBody("business-logic-belief", "道：捋清商业底层逻辑，才能建立价值信念感", [1, 2, 3]),
+    },
+    {
+      slug: "market-needs",
+      title: "了解市场：公司老板市场，分别要什么样的人",
+      dur: 1597,
+      body: generatedLessonBody("market-needs", "了解市场：公司老板市场，分别要什么样的人", [1, 2, 3, 4, 5]),
+    },
+    {
+      slug: "craft-golden-resume",
+      title: "打造产品：如何积累「手艺」，打造黄金简历？",
+      dur: 1305,
+      body: generatedLessonBody("craft-golden-resume", "打造产品：如何积累「手艺」，打造黄金简历？", [1, 2, 3, 4, 5, 6, 7, 8]),
+    },
+    {
+      slug: "leverage-human-capital",
+      title: "利用杠杆：工作内外如何将个人能力变成人力资本，积累第一桶金？",
+      dur: 1976,
+      body: generatedLessonBody("leverage-human-capital", "利用杠杆：工作内外如何将个人能力变成人力资本，积累第一桶金？", [1, 2, 3, 4, 5, 6, 7]),
+    },
+    {
+      slug: "communication-influence",
+      title: "工作元能力：如何有效沟通，提升影响力？",
+      dur: 1979,
+      body: generatedLessonBody("communication-influence", "工作元能力：如何有效沟通，提升影响力？", [1, 2, 3, 4, 5]),
+    },
+    {
+      slug: "work-smart-case",
+      title: "Bonus：谷歌大神的Work Smart案例",
+      dur: 3007,
+      body: generatedLessonBody("work-smart-case", "Bonus：谷歌大神的Work Smart案例", [1, 2, 3, 4]),
+    },
+    {
+      slug: "why-retail-investors-lose",
+      title: "来自康奈尔金融博士的科普：为何韭菜总是你",
+      dur: 1996,
+      body: generatedLessonBody("why-retail-investors-lose", "来自康奈尔金融博士的科普：为何韭菜总是你", [1, 2, 3, 4, 5, 6, 7]),
+    },
+    {
+      slug: "making-money-skill",
+      title: "赚钱不是结果，而是技能，它包括……",
+      dur: 1405,
+      body: generatedLessonBody("making-money-skill", "赚钱不是结果，而是技能，它包括……", [1, 2, 3, 4, 5, 6]),
+    },
+    {
+      slug: "act-on-money-ideas",
+      title: "想赚钱？如何改变空想付诸行动？",
+      dur: 1450,
+      body: generatedLessonBody("act-on-money-ideas", "想赚钱？如何改变空想付诸行动？", [1, 2, 3, 4]),
+    },
+    {
+      slug: "long-slope-summary",
+      title: "课程总结：找到属于你的长坡厚雪",
+      dur: 1256,
+      body: generatedLessonBody("long-slope-summary", "课程总结：找到属于你的长坡厚雪", [1, 2, 3, 4, 5]),
     },
   ],
 };

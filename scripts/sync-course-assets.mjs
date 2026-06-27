@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -171,13 +171,13 @@ async function uploadVideo({ access, courseSlug, filePath, lessonSlug, overwrite
   const { put } = await import("@vercel/blob");
   const ext = path.extname(filePath).toLowerCase().replace(/[^a-z0-9.]/g, "") || ".mp4";
   const pathname = `videos/${courseSlug}/${lessonSlug}${ext}`;
-  const size = await stat(filePath).then((info) => info.size);
-  const blob = await put(pathname, createReadStream(filePath), {
+  await stat(filePath);
+  const blob = await put(pathname, await readFile(filePath), {
     access,
     addRandomSuffix: !overwriteVideo,
     allowOverwrite: overwriteVideo,
     contentType: contentTypeFor(filePath),
-    multipart: size >= 8 * 1024 * 1024,
+    multipart: false,
     token,
   });
   return blob.url;
@@ -258,6 +258,7 @@ async function runSync(rawOptions) {
         Boolean(videoFile) && (options.overwriteVideo || !lesson.videoUrl);
 
       if (shouldUploadVideo && !options.dryRun) {
+        console.log(`Uploading ${lesson.sortOrder}. ${lesson.slug} -> ${path.basename(videoFile)}`);
         videoUrl = await uploadVideo({
           access: options.access,
           courseSlug: options.course,
