@@ -7,7 +7,10 @@ import { getViewer, lessonAccess, lessonBadge } from "@/lib/access";
 import { getCompletedLessonIds } from "@/lib/db/progress";
 import { getSiteConfig } from "@/lib/settings";
 import { buildCourseMetadata } from "@/lib/metadata";
+import { parseCourseAttachments } from "@/lib/course-attachments";
+import { getPlayableVideoUrl } from "@/lib/blob-video-url";
 import { CourseBreadcrumb } from "@/components/course/CourseBreadcrumb";
+import { CourseAttachments } from "@/components/course/CourseAttachments";
 
 export const dynamic = "force-dynamic";
 
@@ -55,6 +58,15 @@ export default async function CoursePage({
     accessibleCount++;
     if (completedIds.has(l.id)) completedAccessible++;
   });
+  const rawAttachments = parseCourseAttachments(course.attachmentsJson);
+  const attachmentLinks = viewer.inviteValid
+    ? await Promise.all(
+        rawAttachments.map(async (attachment) => ({
+          ...attachment,
+          href: await getPlayableVideoUrl(attachment.url),
+        }))
+      )
+    : rawAttachments;
 
   return (
     <div className="space-y-8">
@@ -72,6 +84,8 @@ export default async function CoursePage({
           )}
         </div>
       </header>
+
+      <CourseAttachments attachments={attachmentLinks} unlocked={viewer.inviteValid} />
 
       <ol className="glass-card divide-y divide-border overflow-hidden">
         {course.lessons.map((lesson, i) => {

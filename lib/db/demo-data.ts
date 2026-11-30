@@ -3,6 +3,7 @@ import type { AppDb } from "./index";
 import { COURSE_AI_ERA_BASICS } from "./courses/ai-era-basics";
 import { COURSE_WORK_TO_WEALTH } from "./courses/work-to-wealth";
 import { DEFAULT_COURSE_CATEGORIES } from "./course-categories";
+import type { CourseAttachment } from "@/lib/course-attachments";
 
 const { courses, lessons, courseCategories } = schema;
 
@@ -23,6 +24,7 @@ export interface SeedCourse {
   description: string;
   sortOrder: number;
   categorySlug: string;
+  attachments?: CourseAttachment[];
   lessons: SeedLesson[];
 }
 
@@ -786,6 +788,7 @@ export async function seedDemoCourses(db: AppDb): Promise<{ courses: number; les
         slug: c.slug,
         title: c.title,
         description: c.description,
+        attachmentsJson: c.attachments ?? [],
         sortOrder: c.sortOrder,
         categoryId: categoryIdBySlug.get(c.categorySlug) ?? null,
       })

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCourseOutlineFull, getCourseCategories } from "@/lib/db/queries";
 import { isAdminViewer } from "@/lib/access";
+import { stringifyCourseAttachments } from "@/lib/course-attachments";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { VideoUpload } from "@/components/admin/VideoUpload";
 import {
@@ -65,6 +66,12 @@ export default async function AdminPage() {
             className={fieldCls}
           />
           <input name="description" placeholder="课程简介" className={`${fieldCls} sm:col-span-2`} />
+          <textarea
+            name="attachmentsJson"
+            rows={4}
+            placeholder='附件资料 JSON，例如 [{"title":"讲义","url":"https://...","sizeLabel":"55 MB"}]'
+            className={`${fieldCls} font-mono sm:col-span-2`}
+          />
           <div className="sm:col-span-2">
             <button type="submit" className={btnPrimary}>
               创建课程
@@ -101,6 +108,13 @@ export default async function AdminPage() {
               name="description"
               defaultValue={course.description}
               className={`${fieldCls} sm:col-span-2`}
+            />
+            <textarea
+              name="attachmentsJson"
+              defaultValue={stringifyCourseAttachments(course.attachmentsJson)}
+              rows={5}
+              placeholder='附件资料 JSON，例如 [{"title":"讲义","url":"https://...","sizeLabel":"55 MB"}]'
+              className={`${fieldCls} font-mono sm:col-span-2`}
             />
             <div className="flex gap-2 sm:col-span-2">
               <button type="submit" className={btnPrimary}>

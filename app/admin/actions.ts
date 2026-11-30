@@ -4,8 +4,9 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import { isAdminViewer } from "@/lib/access";
 import { revalidateCourseContent } from "@/lib/revalidate-courses";
+import { parseCourseAttachments } from "@/lib/course-attachments";
 
-const { courses, lessons, courseCategories } = schema;
+const { courses, lessons } = schema;
 
 async function assertAdmin() {
   if (!(await isAdminViewer())) {
@@ -26,12 +27,17 @@ function categoryId(fd: FormData): string | null {
   return v || null;
 }
 
+function attachmentsJson(fd: FormData) {
+  return parseCourseAttachments(str(fd, "attachmentsJson"));
+}
+
 export async function createCourse(fd: FormData) {
   await assertAdmin();
   await db.insert(courses).values({
     slug: str(fd, "slug"),
     title: str(fd, "title"),
     description: str(fd, "description"),
+    attachmentsJson: attachmentsJson(fd),
     sortOrder: num(fd, "sortOrder"),
     categoryId: categoryId(fd),
   });
@@ -47,6 +53,7 @@ export async function updateCourse(fd: FormData) {
       slug: str(fd, "slug"),
       title: str(fd, "title"),
       description: str(fd, "description"),
+      attachmentsJson: attachmentsJson(fd),
       sortOrder: num(fd, "sortOrder"),
       categoryId: categoryId(fd),
     })

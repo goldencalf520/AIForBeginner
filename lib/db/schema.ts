@@ -1,11 +1,13 @@
 import {
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type { CourseAttachment } from "@/lib/course-attachments";
 
 export const courseCategories = pgTable("course_categories", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -24,6 +26,7 @@ export const courses = pgTable("courses", {
   slug: text("slug").notNull().unique(),
   title: text("title").notNull(),
   description: text("description").notNull().default(""),
+  attachmentsJson: jsonb("attachments_json").$type<CourseAttachment[]>().notNull().default([]),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
